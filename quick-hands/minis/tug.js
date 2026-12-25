@@ -1,0 +1,23 @@
+/* Pull the rope!  Two teams. Every swipe down is a pull. The losing team ends up in the mud. */
+(({ QH, QHArt: A }) => {
+  const PULL = 190, power = (list, d, side) => { const l = list.filter((_, i) => d.team[i] === side); return l.reduce((n, q) => n + q.s.n * (q.me.ease > 1 ? 1.35 : 1), 0) / l.length; };
+  /** -1 the left side wins, 1 the right side. */
+  const lead = (list, d) => QH.clamp((power(list, d, 1) - power(list, d, 0)) / 9, -1, 1);
+  QH.mini({
+    id: 'tug', one: true, kind: 'together', stage: true, same: true, say: 'Pull the rope!', how: 'Swipe down, again and again', seconds: 5.8,
+    make: (rnd, { n, human }) => { const people = QH.shuffle(human.map((_, i) => i), rnd).sort((a, b) => !!human[b] - !!human[a]), team = Array(n).fill(0), flip = rnd() < 0.5 ? 1 : 0; people.forEach((i, k) => { team[i] = (k + flip) % 2; }); return { team }; },
+    start: () => ({ n: 0, y: null, at: -9 }), down(s, d, p) { s.y = p.y; s.used = false; }, up(s) { s.y = null; },
+    move(s, d, p, t) { if (s.y == null) return; s.y = Math.min(s.y, p.y); if (s.used && p.y < (s.low ?? 0) - 110) { s.used = false; s.y = p.y; } s.low = s.used ? Math.max(s.low, p.y) : p.y; if (!s.used && p.y - s.y >= PULL) { s.n++; s.at = t; s.used = true; s.low = p.y; } },
+    over: (s) => ({ ok: true, q: 0, wait: true, note: `${s.n} pulls` }),
+    settle(list, d) { const v = power(list, d, 1) - power(list, d, 0), won = Math.abs(v) < 0.3 ? -1 : v > 0 ? 1 : 0; return list.map(({ s }, i) => { const note = `${s.n} ${s.n === 1 ? 'pull' : 'pulls'}`; return won < 0 || d.team[i] === won ? QH.win(1, won < 0 ? 'A tie' : note) : QH.miss(note, { flop: 'Splosh!', fx: 'mud', spare: true }); }); },
+    phone(g, s, d, t, me) { const k = QH.clamp((t - s.at) / 0.25), y = s.y != null && !s.used ? 0 : (1 - k) * 60; A.box(g, 440, -10, 120, 1020, 0, '#c98a3c'); g.save(); g.beginPath(); g.rect(440, 0, 120, 1000); g.clip(); const roll = (s.n * 160 + k * 160) % 160; for (let i = -2; i < 9; i++) A.line(g, [[430, i * 160 + roll + 60], [570, i * 160 + roll]], '#a86a26', 22); g.restore(); for (const q of [0, 1, 2]) { g.globalAlpha = 0.25 + 0.25 * q; A.path(g, `M${120} ${360 + q * 130}L210 ${440 + q * 130}L300 ${360 + q * 130}`, null, me.hex, 40); A.path(g, `M${700} ${360 + q * 130}L790 ${440 + q * 130}L880 ${360 + q * 130}`, null, me.hex, 40); } g.globalAlpha = 1; A.mitt(g, 500, 640 + y, 1.9, { ...me, t, mood: 'focus', sy: 1 - (1 - k) * 0.12, thumb: 1 }); A.text(g, s.n, 210, 210, 150, me.hex, { edge: '#fff' }); },
+    stage(g, t, d, list, o) {
+      A.meadow(g, 420, { sky: ['#e9b98a', '#fbe6c0'], hill: '#93b06a', ground: '#7fa656' }); A.cloud(g, 340, 90, 1.2); A.cloud(g, 1220, 50, 1.4); A.oval(g, 800, 600, 190, 52, '#5d3d24'); A.oval(g, 790, 594, 160, 38, '#7a5232');
+      const v = lead(list, d), m = (o.mem.v ??= { x: 0 }); if (t < 0.2) m.x = 0; m.x += ((o.over ? Math.sign(Math.abs(v) < 0.033 ? 0 : v) * 165 : v * 120) - m.x) * 0.1; const y = 512; A.line(g, [[90 + m.x, y], [1510 + m.x, y]], '#b87a30', 17); g.setLineDash([16, 18]); A.line(g, [[90 + m.x, y], [1510 + m.x, y]], '#e6b66c', 6); g.setLineDash([]); A.path(g, `M${790 + m.x} ${y}V${y + 58}L${806 + m.x} ${y + 46}L${822 + m.x} ${y + 58}V${y}Z`, A.C.red); A.dot(g, 806 + m.x, y, 15, A.C.red);
+      for (const side of [0, 1]) { const team = list.filter((_, i) => d.team[i] === side), gap = Math.min(170, 420 / team.length); team.forEach(({ s, a }, k) => { const dir = side ? 1 : -1, x = 800 + dir * (235 + k * gap) + m.x, pull = 1 - QH.clamp((t - s.at) / 0.22), low = o.over && !a.r?.ok && a.r; a.mitt(g, x + dir * pull * 14, 640 + (k % 2) * 14, Math.min(0.95, a.size * 1.05), { mood: s.at > t - 0.4 ? 'focus' : 'calm', lean: dir * (0.16 + pull * 0.16) * (low ? -1.5 : 1), look: [-dir * 0.8, 0], thumb: 1, tag: true }); }); }
+      if (!o.over) { A.text(g, power(list, d, 0).toFixed(0), 330, 330, 110, A.C.cream, { edge: '#6b3f26' }); A.text(g, power(list, d, 1).toFixed(0), 1270, 330, 110, A.C.cream, { edge: '#6b3f26' }); }
+    },
+    bot(b, s, d, t, me) { const m = b.mem; m.at ??= b.after(); if (t < m.at) return; if (!m.on) { m.on = true; m.go = t; m.len = (0.24 / b.quick) * (0.85 + b.rnd() * 0.3) * me.pace ** 0.85; b.down(500, 300); return; } const k = (t - m.go) / m.len; if (k < 0.62) b.to(500, 300 + (k / 0.62) * 330); else if (k >= 1) { m.on = false; } else b.up(); },
+    demo: { d: { team: [0, 1, 0] }, from: 0, to: 2.4, do: [[0, 600, 340, 0], [0.3, 600, 300, 1], [0.6, 600, 720, 1], [0.62, 600, 720, 0], [0.9, 600, 300, 1], [1.2, 600, 720, 1], [1.22, 600, 720, 0], [1.5, 600, 300, 1], [1.8, 600, 720, 1], [1.82, 600, 720, 0], [2.4, 600, 320, 0]] },
+  });
+})(globalThis);

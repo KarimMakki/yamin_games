@@ -1,7 +1,7 @@
 /* What's gone?  Remember the tray. A magpie takes one thing; pick what is missing. The other choices were never there. */
 (({ QH, QHArt: A }) => {
   const SEEN = 2.1, BACK = 2.75, OPT = [[145, 850], [382, 850], [618, 850], [855, 850]];
-  const spots = (n) => Array.from({ length: n }, (_, i) => { const top = Math.ceil(n / 2), row = i < top ? 0 : 1, k = row ? i - top : i, c = row ? n - top : top; return [500 + (k - (c - 1) / 2) * 230, 205 + row * 215]; });
+  const spots = (n) => Array.from({ length: n }, (_, i) => { const top = Math.ceil(n / 2), row = i < top ? 0 : 1, k = row ? i - top : i, c = row ? n - top : top; return [500 + (k - (c - 1) / 2) * 230, 118 + row * 188]; });
   const magpie = (g, x, y, k, t, item) => A.at(g, x, y, () => { const f = Math.sin(t * 14); if (item) A.thing(g, item, 78, 62, 0.8); A.path(g, 'M-60 0L-190-14L-180 26L-60 24Z', '#1d2f42'); A.oval(g, 0, 6, 74, 44, '#22252e'); A.oval(g, 6, 22, 48, 26, '#fffdf6'); A.at(g, -10, -10, () => A.path(g, 'M-36 0L-60-110L34 0Z', '#22384c'), 1, f * 0.5); A.dot(g, 62, -18, 32, '#22252e'); A.path(g, 'M88-26L132-10L88-2Z', '#4a4038'); A.dot(g, 70, -24, 9, '#fff'); A.dot(g, 73, -23, 5, '#111'); }, k);
   const tray = (g, d, t, cx, y, k, over) => A.at(g, cx, y, () => {
     A.box(g, -400, 60, 800, 480, 70, '#8a5a38'); A.box(g, -378, 74, 756, 442, 56, '#d9a766'); const gone = t >= SEEN + 0.3, pos = spots(d.items.length), order = gone ? d.after : d.items.map((_, i) => i);

@@ -33,7 +33,10 @@
     get done() { return !!this.s.r; }
     to(t) {
       const { m, d, me, s } = this;
-      while (!s.r && this.t + STEP <= t + 1e-9) { this.t += STEP; if (this.t >= this.len - 1e-9) { s.r = m.over(s, d, me); break; } m.step?.(s, d, this.t, me, STEP); }
+      while (!s.r && this.t + STEP <= t + 1e-9) {
+        if (this.echo && this.t + STEP >= this.len) return; // the copy of somebody's phone on the TV: only the phone itself decides how it ends
+        this.t += STEP; if (this.t >= this.len - 1e-9) { s.r = m.over(s, d, me); break; } m.step?.(s, d, this.t, me, STEP); if (this.echo) s.r = null;
+      }
     }
     finger(what, p, t) { this.to(t); if (!this.s.r && t >= 0 && t < this.len) this.m[what]?.(this.s, this.d, p, t, this.me); }
   };
@@ -61,6 +64,25 @@
     }
   };
 
+  /** One mini-game with everybody in it, as the TV sees it. People play on their phones and arrive here through take(); computers play here. */
+  QH.Round = class {
+    constructor(m, d, mes) { Object.assign(this, { m, d, mes, runs: mes.map((me) => Object.assign(new QH.Run(m, d, me), { echo: true })), bots: mes.map(() => null), hub: m.hub ? m.hub.start(d, mes.length) : null }); this.share(); }
+    /** A computer plays on for this seat from wherever things are. */
+    bot(i, level, random) { this.runs[i].echo = false; this.bots[i] = new QH.Bot(this.runs[i], level, random); }
+    /** News from a phone: its state after t game seconds. */
+    take(i, s, t) { const run = this.runs[i]; if (this.bots[i] || run.s.r) return; const { hub } = run.s; run.s = { ...run.s, ...s }; if (this.hub) run.s.hub = hub; if (Number.isFinite(t)) run.t = QH.clamp(t, 0, run.len); }
+    share() { if (this.hub) { const v = this.m.hub.view(this.hub); this.runs.forEach((r) => { r.s.hub = v; }); this.news = (this.news || 0) + 1; } }
+    /** real: seconds since the start. */
+    step(real) {
+      this.runs.forEach((run, i) => { const t = real * this.mes[i].pace; this.bots[i] ? this.bots[i].step(t) : run.to(t); });
+      if (this.hub) for (let i = 0; i < 4 && this.m.hub.step(this.hub, this.d, real * this.mes[0].pace, this.runs); i++) this.share();
+    }
+    get done() { return this.hub ? this.m.hub.done(this.hub) : this.runs.every((r) => r.done); }
+    /** Seconds until nobody has any time left. */
+    get longest() { return Math.max(...this.runs.map((r) => r.len / r.me.pace)); }
+    results() { const { m, d } = this; this.runs.forEach((r) => { if (!r.s.r) r.s.r = m.over(r.s, d, r.me); }); return m.settle ? m.settle(this.runs, d, this.hub) : this.runs.map((r) => r.s.r); }
+  };
+
   /* ---------- the short picture of what the fingers do ---------- */
   /** Plays a mini-game by a script of [time, x, y, down] and says where the finger is. */
   QH.Demo = class {
@@ -82,13 +104,12 @@
   QH.plan = (random, length, before = []) => {
     const all = QH.all(), bosses = Cozy.shuffle(all.filter((m) => m.boss), random), pool = all.filter((m) => !m.boss), old = new Set(before), n = length - Math.floor(length / 10);
     bosses.sort((a, b) => old.has(a.id) - old.has(b.id));
-    let best = null, least = Infinity;
-    for (let tries = 0; tries < 400 && least > 0; tries++) {
-      const list = Cozy.shuffle(pool, random); if (old.size) { const back = (m) => (old.has(m.id) ? 1 : 0); const fresh = list.filter((m) => !back(m)), again = list.filter(back); list.splice(0, list.length, ...Cozy.shuffle([...fresh, ...again].slice(0, n), random)); } else list.length = n;
-      let bad = list[0].easy ? 0 : 6; list.forEach((m, i) => { const p = list[i - 1], q = list[i - 2]; if (p?.kind === m.kind) bad += 10; if (q?.kind === m.kind) bad += 2; if (p && !!p.stage === !!m.stage && q && !!q.stage === !!m.stage && m.stage) bad += 1; if (m.kind === 'together') { if (i < 2) bad += 4; for (let k = 1; k < 4; k++) if (list[i - k]?.kind === 'together') bad += 3; } });
-      if (bad < least) { least = bad; best = list; }
-    }
-    const out = []; let r = 0, b = 0; for (let i = 1; i <= length; i++) out.push(i % 10 ? best[r++].id : bosses[b++ % bosses.length].id); return out;
+    const pick = [...Cozy.shuffle(pool.filter((m) => !old.has(m.id)), random), ...Cozy.shuffle(pool.filter((m) => old.has(m.id)), random)].slice(0, n); if (!pick.some((m) => m.easy)) pick[n - 1] = Cozy.shuffle(pool.filter((m) => m.easy), random)[0]; const best = Cozy.shuffle(pick, random);
+    const full = () => { let r = 0, b = 0; return Array.from({ length }, (_, i) => (i % 10 === 9 ? bosses[b++ % bosses.length] : best[r++])); };
+    const cost = () => full().reduce((bad, m, i, best) => { const p = best[i - 1], q = best[i - 2]; if (!i && !m.easy) bad += 9; if (p?.kind === m.kind) bad += 10; if (q?.kind === m.kind) bad += 2; if (p && q && !!p.stage === !!m.stage && !!q.stage === !!m.stage) bad += 1; if (m.kind === 'together') { if (i < 2) bad += 4; for (let k = 1; k < 4; k++) if (best[i - k]?.kind === 'together') bad += 6; } return bad; }, 0);
+    // swap two at a time as long as the mix gets better
+    let least = cost(); for (let tries = 0; tries < 900 && least > 0; tries++) { const i = Math.floor(random() * n), j = Math.floor(random() * n), swap = () => { [best[i], best[j]] = [best[j], best[i]]; }; swap(); const now = cost(); if (now <= least) least = now; else swap(); }
+    return full().map((m) => m.id);
   };
 
   /* ---------- points ---------- */

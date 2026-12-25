@@ -23,7 +23,7 @@
       list.forEach(({ s, a, x, me }) => { const up = o.over ? 0 : height(s, t, me), hurt = t - s.trip < 0.6 && !o.over, px = 800 + (x - 800) * 0.84; A.oval(g, px, 634, 52 - up * 18, 9, 'rgba(40,50,10,.22)'); a.mitt(g, px, 632 - up * 125, a.size * 0.95, { mood: hurt ? 'dizzy' : up > 0 ? 'happy' : 'focus', sy: up > 0 ? 1.06 : 0.97 }); });
       rope(g, 120, 1480, 636, 420, 14, turn, true); for (const [x, k] of [[82, 1], [1518, -1]]) A.mitt(g, x, 640, 1.15, { hex: '#a98f78', t, mood: 'happy', look: [k, 0], lean: swing * k, seat: x });
     },
-    bot(b, s, d, t, me) { d.beats.forEach((v, i) => { const at = (b.mem['t' + i] ??= b.slip(0.75) ? v + 0.1 : v - air(me) / 2 + b.gauss() * b.sd * 0.55 * me.pace); if (!b.mem['d' + i] && t >= at) { b.mem['d' + i] = true; b.tap(500, 700); } }); },
+    bot(b, s, d, t, me) { d.beats.forEach((v, i) => { const at = (b.mem['t' + i] ??= b.slip(0.6) ? v + 0.1 : v - air(me) / 2 + b.gauss() * b.sd * 0.46 * me.pace); if (!b.mem['d' + i] && t >= at) { b.mem['d' + i] = true; b.tap(500, 700); } }); },
     demo: { d: { beats: [1.1, 2.1, 3.1] }, from: 0.3, to: 2.6, do: [[0.3, 690, 800, 0], [0.82, 640, 700, 1], [0.92, 640, 700, 0], [1.82, 640, 720, 1], [1.94, 640, 720, 0], [2.6, 690, 800, 0]] },
   });
 })(globalThis);

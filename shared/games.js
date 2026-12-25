@@ -22,4 +22,6 @@ window.COZY_GAMES = [
     ready: true },
   { id: 'barnyard-football', title: 'Barnyard Football', players: '2 to 8, with phones', blurb: 'Kick a pumpkin into the barn',
     ready: true },
+  { id: 'quick-hands', title: 'Quick Hands', players: '2 to 8, with phones', blurb: 'A rush of tiny, silly games',
+    ready: true },
 ];
