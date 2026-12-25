@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#24443d">
+<title>Surakarta</title>
+<link rel="icon" href="../shared/icon.svg">
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="table">
+  <div class="board"><div class="mat" id="mat"></div></div>
+  <div class="side">
+    <div id="players"></div>
+    <div class="say"><div class="status" id="status" aria-live="polite"></div><p class="tip" id="tip" aria-live="polite"></p></div>
+    <div class="hello"><b>First time here?</b><button type="button" class="btn primary" id="learn">Learn in one minute</button><button type="button" class="btn" id="later">Skip</button></div>
+    <div class="acts"><button type="button" class="btn" id="undo" disabled></button><label class="switch"><input type="checkbox" id="threats"><span>Show threats</span></label></div>
+  </div>
+</main>
+<script src="../shared/core.js"></script>
+<script src="../shared/online-config.js"></script>
+<script src="../shared/cozy.js"></script>
+<script src="../shared/online.js"></script>
+<script src="../shared/wheel.js"></script>
+<script src="../shared/match.js"></script>
+<script src="rules.js"></script>
+<script src="ai.js"></script>
+<script src="art.js"></script>
+<script src="lesson.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
