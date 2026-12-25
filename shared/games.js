@@ -32,6 +32,8 @@ window.COZY_GAMES = [
     ready: true },
   { id: 'pillow-fort', title: 'Pillow Fort', players: '2 to 8, with phones', blurb: 'The last one awake wins',
     ready: true },
+  { id: 'firefly-jar', title: 'Firefly Jar', players: '2 to 8, with phones', blurb: 'Catch them in the dark. Mind the owl',
+    ready: true },
   { id: 'snowball-fight', title: 'Snowball Fight', players: '2 to 8, with phones', blurb: 'Throw, slide, stay warm',
     ready: true },
 ];
