@@ -1,0 +1,7 @@
+/* On top of the shared controller: your own person, words that can be read from the corner of an eye, and a heading that never changes height, so the stick stays under the thumb. */
+.leaf-me{flex:none;height:92px;display:flex;align-items:center;justify-content:center;gap:.4rem;margin-top:-.4rem}.leaf-me span{display:block;height:92px}.leaf-me b:not([hidden]){margin-left:-1.1rem}
+.leaf-me b{padding:.1rem .8rem;border-radius:99px;font:400 1.15rem/1.5 var(--display)}
+.leaf-me+.pad-head{height:4.5rem;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.leaf-me+.pad-head h1{font-size:clamp(1.35rem,6.4vmin,1.9rem);line-height:1.05}.leaf-me+.pad-head p{font-size:clamp(.95rem,4vmin,1.15rem)}
+.leaf-me~.pad .big b{font-size:clamp(1.7rem,9vmin,3rem);line-height:1.06;color:#fff8e8;text-shadow:0 .05em 0 rgb(50 24 14/.75),0 0 .3em rgb(50 24 14/.55)}
+@media (orientation:landscape){.leaf-me b:not([hidden]){margin:0}.leaf-me{position:absolute;z-index:2;left:50%;bottom:4px;translate:-50% 0;height:84px;flex-direction:column;gap:0;pointer-events:none}.leaf-me span{height:84px}.leaf-me canvas{width:84px!important;height:84px!important}.leaf-me b{position:absolute;bottom:100%;white-space:nowrap}.leaf-me+.pad-head{height:2.3rem;flex-direction:row;align-items:center;gap:.9rem}.leaf-me+.pad-head p{margin:0}.view-pad:has(.leaf-me){position:relative}.leaf-me~.pad{gap:96px}}

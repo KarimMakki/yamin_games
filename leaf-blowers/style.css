@@ -1,0 +1,47 @@
+/* What lies over the gardens: the clock, messages, titles and prizes. --k is how large one unit of the scene is, so everything grows with the TV. */
+.stage>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.over{position:absolute;inset:0;pointer-events:none;color:var(--ink);font-size:calc(var(--k,1)*20px);font-weight:800;line-height:1.15}
+.over b,.over h2{font-weight:400}
+
+.hud{position:absolute;top:calc(var(--oy,0px) + .25em);left:50%;translate:-50% 0;display:flex;align-items:center;gap:.6em;padding:.1em .95em .15em;border-radius:99px;background:rgb(53 32 24/.92);color:var(--on-room);white-space:nowrap;box-shadow:0 0 0 .16em #fff4dc;transition:background .6s,color .6s}
+.hud .round{font:800 1em/1 var(--body)}
+.hud .time{font:400 1.95em/1.2 var(--display);font-variant-numeric:tabular-nums;min-width:2.2em;text-align:center}
+.hud.last{background:var(--honey);color:var(--ink)}
+.hud.tick{animation:tick .5s var(--bounce)}@keyframes tick{40%{transform:scale(1.14)}}
+
+.hud.note{background:var(--paper);color:var(--ink);animation:ring .5s var(--bounce)}.hud.gold,.hud.last{background:var(--honey);color:var(--ink)}
+.hud.note .round{font:400 1.5em/1 var(--display)}.hud.long .round{font-size:1.15em}
+@keyframes ring{35%{transform:scale(1.1)}}
+@keyframes down{from{transform:translateY(-90%);opacity:0}}
+
+.title-card{position:absolute;left:50%;top:50%;translate:-50% -50%;text-align:center;padding:.5em 2em .7em;border-radius:1.3em;background:var(--paper);box-shadow:0 .25em 0 rgb(40 21 13/.4),0 1em 2.4em rgb(20 20 20/.35);white-space:nowrap;animation:grow .5s var(--bounce)}
+.title-card small{display:block;font-size:1.05em;color:var(--ink-soft)}.title-card h2{font:400 2.7em/1.1 var(--display)}.title-card p{margin:.15em 0 0;font-size:1.25em}
+@keyframes grow{from{transform:scale(.6);opacity:0}}
+
+.awards{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:.55em;padding:calc(var(--oy,0px) + .5em) 1em calc(var(--oy,0px) + .5em)}
+.awards h2{padding:.16em 1em .24em;border-radius:.7em;background:var(--paper);box-shadow:0 .1em 0 rgb(40 21 13/.45),0 .3em .7em rgb(30 20 10/.3);text-align:center;font:400 2.3em/1.15 var(--display);animation:down .5s var(--bounce)}
+.awards ol,.awards ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:.5em}
+.awards ul{margin-top:auto;gap:.9em}
+.standing li{display:flex;align-items:center;gap:.4em;padding:.2em .8em .2em .3em;border-radius:99px;background:rgb(53 32 24/.92);color:var(--on-room)}.standing b{font:400 1.35em/1.1 var(--display);color:var(--honey)}
+.awards ul li{display:flex;align-items:center;gap:.55em;padding:.36em 1.1em .42em .5em;border-radius:1em;background:var(--paper);box-shadow:0 .16em 0 rgb(40 21 13/.5),0 .5em 1em rgb(30 20 10/.3);animation:grow .45s var(--bounce) both;animation-delay:calc(.8s + var(--i)*.5s)}
+.awards .token,.emblem{width:1.9em;height:1.9em;flex:none}.awards .token svg{width:1.2em;height:1.2em}.standing .token,.standing .emblem{width:1.6em;height:1.6em}
+.emblem{display:grid;place-items:center;border-radius:50%;background:var(--c)}.emblem svg{width:72%;height:72%;fill:var(--i)}
+.awards ul b{display:block;font:400 1.15em/1.1 var(--display)}.awards ul span:not(.token){font-size:.88em;color:var(--ink-soft)}
+@media (prefers-reduced-motion:reduce){.over *{animation:none!important}}
+
+/* before a match with teams or stronger blowers */
+.prepare{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(2.6vh,1.4rem);padding:1.5vh 3vw;text-align:center;font-size:clamp(.9rem,min(1.35vw,2.5vh),2rem);font-weight:800}
+.prepare h2{font-size:2.3em}.prepare p{margin:0;color:var(--on-room)}
+.prepare .sides{display:grid;grid-template-columns:1fr 1fr;gap:1.4em;width:min(100%,80em)}.prepare.solo .sides{grid-template-columns:1fr}
+.prepare .side{padding:.7em 1em 1em;border-radius:1.4em;background:rgb(255 241 214/.12);box-shadow:inset 0 0 0 .2em var(--c,transparent)}
+.prepare h3{display:inline-flex;align-items:center;gap:.4em;margin-bottom:.5em;padding:.2em .9em;border-radius:99px;background:var(--c);color:var(--i);font-size:1.35em}.prepare h3 svg{width:1.2em;height:1.2em;fill:currentColor}
+.prepare .folk{display:flex;flex-wrap:wrap;justify-content:center;gap:.6em}
+.prepare .person{display:grid;justify-items:center;gap:.2em;width:8.4em;padding:.5em .4em .6em;border-radius:1em;background:var(--paper);color:var(--ink);box-shadow:var(--lift)}.prepare .person.ready{background:#dcebc4}
+.prepare .person canvas{width:5.4em!important;height:5.4em!important}.prepare .person b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prepare .do{display:flex;gap:.4em}.prepare .do button{min-width:2.5em;min-height:44px;padding:.2em .7em;border:0;border-radius:.7em;background:var(--paper-2);font-weight:800;white-space:nowrap}.prepare .do button.on{background:var(--honey)}.prepare .do button:disabled{opacity:.35}
+.prepare .start{font:400 1.35em/1.1 var(--display);min-height:2.4em;padding-inline:2em}
+
+/* the lobby: this game has more choices than most, and they must fit on one screen */
+.lobby .who-plays{gap:.75em}.lobby .slots{gap:.4em}.lobby .slots li{min-height:2.7em;padding-block:.25em}.lobby .slots .token,.lobby .hole{width:1.9em;height:1.9em}
+.lobby .dials{gap:.55em 1.5em;font-size:.84em}.lobby .dial{gap:.12em}.lobby .dial .seg span{min-height:2.3em;padding:0 .75em}.lobby .dial .step .btn{min-height:2.3em;padding:0}
+.lobby .start{min-height:2.1em}.lobby .tagline{font-size:1.3em!important}
