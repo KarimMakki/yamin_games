@@ -14,6 +14,8 @@ window.COZY_GAMES = [
     ready: true },
   { id: 'snakes-and-ladders', title: 'Snakes and Ladders', players: '2 to 6 players', blurb: 'Climb up, slide down',
     ready: true },
+  { id: 'surakarta', title: 'Surakarta', players: '2 players', blurb: 'Capture around the loops',
+    ready: true },
   { id: 'bumper-sheep', title: 'Bumper Sheep', players: '2 to 8, with phones', blurb: 'Bump the others off the island',
     ready: true },
   { id: 'tiny-racers', title: 'Tiny Racers', players: '2 to 8, with phones', blurb: 'Race toy cars around the house',
