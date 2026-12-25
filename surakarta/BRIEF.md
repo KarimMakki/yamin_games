@@ -18,3 +18,16 @@
 - Give the two loop sizes different colors, as on the box cover.
 - Undo against the computer.
 - Computer: alpha-beta search with capture extensions, run in small time slices.
+
+## Decisions made while building
+- **Who begins:** red, the first seat. A rematch lets the other player begin.
+- **The shortest way** is counted in crossings passed. A capture that could go either way round is shown and played along the shorter one; the rules only care that one clear way exists.
+- **A piece on a line that crosses itself** passes over its own crossing a second time, which counts as empty, as the rules say. The third lesson teaches exactly that.
+- **Loop colors:** the small loops and their lines are coral, the large ones honey, as on the cover. The edge lines, which have no loops, are thin and pale.
+- **Threats** are marked with a small "!" on the pieces of whoever is to move, never with color alone. The switch is remembered and is on at first.
+- **The lesson** runs on a small board of its own in a popup: a step, a capture around a small loop, and a capture of a neighbor the long way round. It is offered beside the board until someone plays or skips it, and stays in the rules dialog.
+- **The end:** "no legal move" is checked for the player who is about to move. Fifty turns means fifty moves in a row by either player.
+- **Computer players** (`ai.js`): easy looks one move ahead and sometimes slips; medium looks two moves ahead and follows every capture to its end; hard searches as deep as 34000 positions allow, at most 8 moves. Measured in `test.js`: medium beats easy 40 of 40, hard beats medium 23 of 24 with one draw.
+
+## Files
+`rules.js` rules and the two tracks · `ai.js` computer players · `art.js` the board, pieces, capture animation and choosing a move (used by the game and the lesson) · `lesson.js` the first lesson · `game.js` the engine wiring · `test.js` rules, whole games, skill, and `node surakarta/test.js play` for real Chrome.
