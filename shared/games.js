@@ -24,4 +24,6 @@ window.COZY_GAMES = [
     ready: true },
   { id: 'quick-hands', title: 'Quick Hands', players: '2 to 8, with phones', blurb: 'A rush of tiny, silly games',
     ready: true },
+  { id: 'magpies', title: 'Magpies', players: '2 to 8, with phones', blurb: 'Steal everything that shines',
+    ready: true },
 ];
