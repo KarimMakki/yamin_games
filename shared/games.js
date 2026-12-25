@@ -28,4 +28,6 @@ window.COZY_GAMES = [
     ready: true },
   { id: 'magpies', title: 'Magpies', players: '2 to 8, with phones', blurb: 'Steal everything that shines',
     ready: true },
+  { id: 'pillow-fort', title: 'Pillow Fort', players: '2 to 8, with phones', blurb: 'The last one awake wins',
+    ready: true },
 ];
