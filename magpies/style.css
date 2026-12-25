@@ -1,0 +1,32 @@
+/* What lies over the village: the clock, messages, titles and prizes. --k is how large one unit of the scene is, so everything grows with the TV. */
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.over{position:absolute;inset:0;pointer-events:none;color:var(--ink);font-size:calc(var(--k,1)*20px);font-weight:800;line-height:1.15}
+.over b,.over h2{font-weight:400}
+
+.hud{position:absolute;top:.5em;left:.7em;display:flex;align-items:center;gap:.7em;padding:.2em 1em .25em;border-radius:99px;background:rgb(53 32 24/.86);color:var(--on-room);white-space:nowrap;transition:background .6s,color .6s}
+.hud .round{font:800 1.05em/1 var(--body)}
+.hud .time{font:400 2em/1.15 var(--display);font-variant-numeric:tabular-nums;min-width:2.3em;text-align:center}
+.hud.last{background:var(--honey);color:var(--ink)}
+.hud.tick{animation:tick .5s var(--bounce)}@keyframes tick{40%{transform:scale(1.07)}}
+
+.say-now{position:absolute;top:.45em;left:50%;translate:-50% 0;padding:.22em 1.1em .32em;border-radius:1em;background:var(--paper);box-shadow:0 .16em 0 rgb(40 21 13/.4),0 .6em 1.2em rgb(40 20 10/.25);font:400 1.45em/1.2 var(--display);white-space:nowrap;animation:down .4s var(--bounce)}
+.say-now.gold{background:#ffdf8e}
+.say-now .arrow{display:inline-block;font:800 1.05em/1 var(--body);color:#b1502a}
+@keyframes down{from{transform:translateY(-90%);opacity:0}}
+
+.title-card{position:absolute;left:50%;top:50%;translate:-50% -50%;text-align:center;padding:.5em 2em .7em;border-radius:1.3em;background:var(--paper);box-shadow:0 .25em 0 rgb(40 21 13/.4),0 1em 2.4em rgb(20 20 20/.35);white-space:nowrap;animation:grow .5s var(--bounce)}
+.title-card small{display:block;font-size:1.05em;color:var(--ink-soft)}.title-card h2{font:400 2.7em/1.1 var(--display)}.title-card p{margin:.15em 0 0;font-size:1.25em}
+@keyframes grow{from{transform:scale(.6);opacity:0}}
+
+.awards{position:absolute;inset:0;color:var(--on-room)}
+.awards h2{position:absolute;top:.35em;left:0;right:0;text-align:center;font:400 2.5em/1.1 var(--display);text-shadow:0 .06em 0 rgb(30 15 10/.7);animation:down .5s var(--bounce)}
+.awards ul{list-style:none;margin:0;padding:0;position:absolute;left:0;right:0;bottom:.35em;display:flex;justify-content:center;gap:.9em}
+.awards li{display:flex;align-items:center;gap:.55em;padding:.32em 1.1em .38em .45em;border-radius:1em;background:var(--paper);color:var(--ink);box-shadow:0 .16em 0 rgb(40 21 13/.5);animation:grow .45s var(--bounce) both;animation-delay:calc(.9s + var(--i)*.55s)}
+.awards .token{width:1.9em;height:1.9em}.awards .token svg{width:1.2em;height:1.2em}
+.awards b{display:block;font:400 1.12em/1.1 var(--display)}.awards span:not(.token){font-size:.86em;color:var(--ink-soft)}
+@media (prefers-reduced-motion:reduce){.over *{animation:none!important}}
+
+/* the lobby: this game has more choices than most, and they must fit on one screen */
+.lobby .who-plays{gap:.75em}.lobby .slots{gap:.4em}.lobby .slots li{min-height:2.7em;padding-block:.25em}.lobby .slots .token,.lobby .hole{width:1.9em;height:1.9em}
+.lobby .dials{gap:.55em 1.5em;font-size:.84em}.lobby .dial{gap:.12em}.lobby .dial .seg span{min-height:2.3em;padding:0 .75em}.lobby .dial .step .btn{min-height:2.3em;padding:0}
+.lobby .start{min-height:2.1em}.lobby .tagline{font-size:1.3em!important}

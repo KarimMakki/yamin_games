@@ -1,0 +1,7 @@
+/* the controller: your own child at the top, and a pillow on the button */
+.fort-me{flex:none;display:flex;align-items:center;justify-content:center;gap:.2rem;min-height:0}
+.fort-me canvas{flex:none}.fort-me .hearts{display:flex;flex-wrap:wrap;gap:.1rem;font-size:1.7rem;line-height:1;color:#ff6d83;text-shadow:0 2px 0 rgb(0 0 0/.35)}.fort-me .hearts i{font-style:normal}.fort-me .hearts .gone{color:rgb(255 255 255/.25);text-shadow:none}
+.fort-me .team{padding:.1rem .6rem;border-radius:99px;background:#34468f;color:#fff;font-weight:800;font-size:.95rem}.fort-me .team.t1{background:#f2a922;color:#3a221a}
+.big[data-button=act]{gap:.35rem}
+.big[data-button=act]::before{content:"";width:min(46%,130px);aspect-ratio:1.35;pointer-events:none;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-31 -23 62 46'%3E%3Cpath d='M-28 -20Q0 -13 28 -20Q22 0 28 20Q0 13 -28 20Q-22 0 -28 -20Z' fill='%23fff8ea' stroke='%23352018' stroke-width='3.4' stroke-linejoin='round'/%3E%3Cpath d='M-13 -14Q-10 0 -13 14M0 -13Q3 0 0 13M13 -14Q16 0 13 14' fill='none' stroke='%23cfe0ea' stroke-width='4'/%3E%3C/svg%3E")}
+@media (orientation:landscape){.fort-me canvas{width:64px!important;height:64px!important}.fort-me .hearts{font-size:1.3rem}.big[data-button=act]::before{width:min(34%,100px)}}

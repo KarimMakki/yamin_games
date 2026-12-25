@@ -12,7 +12,7 @@
   const pot = (g, x, y, k, tilt, hex) => A.at(g, x, y, () => { A.ring(g, 92, -6, 46, A.dark(hex, 0.2), 18); A.path(g, 'M-70 26C-130 18-116-46-150-54L-128-68C-92-60-84-26-58-22Z', A.dark(hex, 0.12)); A.oval(g, 4, 10, 92, 78, hex); A.box(g, -46, -78, 100, 22, 11, A.dark(hex, 0.2)); A.dot(g, 4, -86, 15, A.C.gold); A.star(g, 4, 14, 34, A.light(hex, 0.75)); }, k, tilt);
   const flow = (g, x, y, y2, w) => { const s = g.createLinearGradient(x - w, 0, x + w, 0); s.addColorStop(0, '#a35f24'); s.addColorStop(0.5, '#d08a45'); s.addColorStop(1, '#a35f24'); g.fillStyle = s; g.beginPath(); g.roundRect(x - w / 2, y, w, y2 - y, w / 2); g.fill(); };
   QH.mini({
-    id: 'tea', kind: 'timing', best: 'Fullest', easy: true, say: 'Pour the tea!', how: 'Hold. Let go before it spills', seconds: 5.5,
+    id: 'tea', one: true, kind: 'timing', best: 'Best pourer', easy: true, say: 'Pour the tea!', how: 'Hold. Let go before it spills', seconds: 5.5,
     make: (rnd) => ({ rate: 0.34 + rnd() * 0.12 }), start: () => ({ v: 0, on: false }),
     down(s) { s.on = true; },
     up(s) { s.on = false; if (s.v < 0.25) return; const note = `${Math.round(s.v * 100)}% full`; s.r = s.v >= GOOD ? QH.win((s.v - GOOD) / (1 - GOOD), note) : QH.miss(note, s.v < 0.5 ? { flop: 'One sip!' } : {}); },

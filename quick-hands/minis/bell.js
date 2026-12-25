@@ -10,7 +10,7 @@
     if (s.shot) { const k = t - s.shot[2], x = X + s.shot[0] * V * k, y = Y + s.shot[1] * V * k; A.oval(g, x, y, 34, 40, '#b5743a'); A.oval(g, x, y - 24, 36, 18, '#7a4a28'); }
   };
   QH.mini({
-    id: 'bell', kind: 'aiming', say: 'Ring the bell!', how: 'Pull back, aim, let go', seconds: 7, make: (rnd) => ({ w: 1.35 + rnd() * 0.35, f: Math.round(rnd() * 60) / 10 }), start: () => ({ aim: null, shot: null, n: 0 }),
+    id: 'bell', one: true, kind: 'aiming', say: 'Ring the bell!', how: 'Pull back, aim, let go', seconds: 7, make: (rnd) => ({ w: 1.35 + rnd() * 0.35, f: Math.round(rnd() * 60) / 10 }), start: () => ({ aim: null, shot: null, n: 0 }),
     down(s, d, p) { s.a = [p.x, p.y]; s.aim = [0, 0]; }, move(s, d, p) { if (s.a) s.aim = [Math.round(p.x - s.a[0]), Math.round(p.y - s.a[1])]; },
     up(s, d, p, t) { const dir = away(s); s.a = null; s.aim = null; if (dir && !s.shot && dir[1] < 0.2) { s.shot = [...dir, t]; s.n++; } },
     step(s, d, t, me) { if (!s.shot) return; const k = t - s.shot[2], x = X + s.shot[0] * V * k, y = Y + s.shot[1] * V * k; if (Math.hypot(x - bell(d, t), y - HIGH) < HIT * (me.ease > 1 ? 1.25 : 1)) { s.shot = null; s.r = QH.win(1 - t / 9, QH.sec(t / me.pace)); } else if (y < -60 || x < -60 || x > 1060 || y > 1100) s.shot = null; },
@@ -18,7 +18,7 @@
     phone(g, s, d, t, me) { draw(g, s, d, t, me.hex, true); },
     tv(g, s, d, t, a) { A.at(g, 128, 4, () => draw(g, s, d, t, a.hex, false), 0.27); const n = Math.min(1, Math.hypot(...(s.aim || [0, 0])) / 190); a.mitt(g, 78 - n * 14, 274, 0.76, { mood: s.r?.ok ? 'happy' : 'focus', look: [0.8, -0.8], lean: -n * 0.14, thumb: 0.8 }); },
     bot(b, s, d, t, me) {
-      const m = b.mem; if (s.shot || s.r) { m.on = 0; return; } if (!m.on) { m.on = 1; m.at = t + b.after() * 1.1; m.err = b.off(62) + (b.slip() ? 170 : 0); } if (m.on === 1 && t >= m.at) { m.on = 2; m.go = t; b.down(500, 640); }
+      const m = b.mem; if (s.shot || s.r) { m.on = 0; return; } if (!m.on) { m.on = 1; m.at = t + b.after() * 1.1; m.err = b.off(80) + (b.slip() ? 170 : 0); } if (m.on === 1 && t >= m.at) { m.on = 2; m.go = t; b.down(500, 640); }
       if (m.on === 2) { const k = QH.clamp((t - m.go) / (0.5 / b.quick)); const fly = 0.34, tx = bell(d, t + fly) + m.err, a = Math.atan2(HIGH - Y, tx - X); b.to(500 - Math.cos(a) * 210 * k, 640 - Math.sin(a) * 210 * k); if (k >= 1) { b.up(); m.on = 3; } } if (m.on === 3) m.on = 0;
     },
     demo: { d: { w: 1.3, f: 4.2 }, from: 0, to: 2.2, do: [[0, 560, 640, 0], [0.4, 520, 640, 1], [1.25, 540, 880, 1], [1.45, 540, 880, 0], [2.2, 640, 860, 0]] },

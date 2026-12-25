@@ -1,0 +1,30 @@
+/* The sounds of the square, all made up on the spot. Only for things that everybody can see: nothing here knows who is a player. */
+(function (root) {
+  'use strict';
+  let ctx = null, out = null, noise = null, rainy = null;
+  const audio = () => {
+    if (!Cozy.settings.sound) { if (rainy) rain(false); return null; }
+    if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; ctx = new AC(); out = ctx.createGain(); out.gain.value = 0.5; out.connect(ctx.createDynamicsCompressor()).connect(ctx.destination); noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    if (ctx.state === 'suspended') ctx.resume(); return ctx.state === 'running' ? ctx : null;
+  };
+  addEventListener('pointerdown', audio, true); addEventListener('keydown', audio, true);
+  const tone = (f, { at = 0, len = 0.2, vol = 0.15, type = 'sine', to } = {}) => { const c = audio(); if (!c) return; const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.015, len / 4)); g.gain.exponentialRampToValueAtTime(0.0006, t + len); o.connect(g).connect(out); o.start(t); o.stop(t + len + 0.03); };
+  const puff = (f, { at = 0, len = 0.2, vol = 0.1, q = 1, to } = {}) => { const c = audio(); if (!c) return; const t = c.currentTime + at, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = noise; b.type = 'bandpass'; b.Q.value = q; b.frequency.setValueAtTime(f, t); if (to) b.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0006, t + len); s.connect(b).connect(g).connect(out); s.start(t, Math.random()); s.stop(t + len + 0.03); };
+  const rain = (on) => { if (!on) { if (rainy) { const { s, g } = rainy; rainy = null; try { g.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 1.2); s.stop(ctx.currentTime + 1.3); } catch { /* already quiet */ } } return; } const c = audio(); if (!c || rainy) return; const s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = noise; s.loop = true; b.type = 'lowpass'; b.frequency.value = 2600; g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.linearRampToValueAtTime(0.07, c.currentTime + 1); s.connect(b).connect(g).connect(out); s.start(); rainy = { s, g }; };
+  const bell = (f, vol = 0.12, at = 0) => { tone(f, { at, len: 1.5, vol }); tone(f * 2.4, { at, len: 0.7, vol: vol * 0.35 }); tone(f * 3.8, { at, len: 0.3, vol: vol * 0.2 }); };
+  /* a tune of eight beats for the dance, two notes a beat */
+  const TUNE = [[392, 494], [587, 494], [440, 523], [659, 523], [587, 494], [392, 494], [440, 370], [392, 392]], BASS = [98, 147, 110, 165, 98, 147, 147, 98];
+  const beat = (k, T) => { const [a, b] = TUNE[k % 8], half = T / 2; for (const [f, at] of [[a, 0], [a * 1.5, half / 2], [b, half], [b * 1.25, half * 1.5]]) { tone(f, { at, len: half * 0.48, vol: 0.09, type: 'sawtooth' }); tone(f * 2, { at, len: half * 0.3, vol: 0.03, type: 'triangle' }); } tone(BASS[k % 8], { len: 0.28, vol: 0.24, type: 'triangle' }); puff(180, { len: 0.12, vol: 0.32, q: 0.8 }); puff(5200, { at: half, len: 0.07, vol: 0.09 }); };
+  const S = {
+    did(p) { if (p === 2) bell(523, 0.12); if (p === 3) { tone(1250, { len: 0.12, vol: 0.05, to: 1900 }); puff(900, { at: 0.1, len: 0.12, vol: 0.06 }); } if (p === 4) for (const at of [0, 0.16]) tone(430, { at, len: 0.11, vol: 0.05, type: 'sawtooth', to: 290 }); if (p === 6) tone(520, { len: 0.3, vol: 0.05, to: 760, type: 'triangle' }); if (p === 8) for (let i = 0; i < 4; i++) puff(1700, { at: i * 0.11, len: 0.05, vol: 0.06, q: 2 }); if (p <= 1) tone(1568, { len: 0.18, vol: 0.035 }); },
+    star() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, { at: i * 0.08, len: 0.5, vol: 0.1 })); },
+    caught() { puff(700, { len: 0.35, vol: 0.4, to: 2400 }); [0, 0.13, 0.26, 0.39].forEach((at, i) => puff(1300 + i * 200, { at, len: 0.09, vol: 0.2 })); [0.5, 0.78].forEach((at) => tone(370, { at, len: 0.22, vol: 0.13, to: 300, type: 'triangle' })); [523, 659, 784].forEach((f, i) => tone(f, { at: 0.95 + i * 0.09, len: 0.35, vol: 0.12 })); },
+    wrong() { tone(620, { len: 0.12, vol: 0.14, to: 880, type: 'triangle' }); tone(700, { at: 0.16, len: 0.4, vol: 0.14, to: 190, type: 'triangle' }); tone(150, { at: 0.55, len: 0.2, vol: 0.2, type: 'triangle' }); },
+    flap() { for (let i = 0; i < 6; i++) puff(900 + (i % 2) * 500, { at: i * 0.055, len: 0.06, vol: 0.24 }); tone(480, { at: 0.1, len: 0.16, vol: 0.08, to: 330, type: 'triangle' }); },
+    crumb() { tone(900, { len: 0.05, vol: 0.09 }); tone(1100, { at: 0.07, len: 0.05, vol: 0.09 }); },
+    thunder() { puff(110, { len: 1.8, vol: 0.9, q: 0.5, to: 50 }); puff(240, { at: 0.12, len: 0.9, vol: 0.4, q: 0.5 }); }, rain() { rain(true); }, dry() { rain(false); [1319, 1568, 1976].forEach((f, i) => tone(f, { at: 0.3 + i * 0.14, len: 0.2, vol: 0.05 })); },
+    music() { [392, 494, 587, 784].forEach((f, i) => tone(f, { at: i * 0.16, len: 0.3, vol: 0.12, type: 'sawtooth' })); }, danced() { [784, 587, 784].forEach((f, i) => tone(f, { at: i * 0.12, len: 0.3, vol: 0.1, type: 'triangle' })); for (let i = 0; i < 14; i++) puff(1500 + (i % 3) * 300, { at: 0.35 + i * 0.06, len: 0.05, vol: 0.1, q: 1.5 }); },
+    go() { bell(392, 0.13); bell(523, 0.13, 0.28); }, over() { bell(392, 0.18); bell(392, 0.18, 0.5); bell(523, 0.2, 1); }, chatter() { const f = 170 + Math.random() * 190; for (let i = 0; i < 3 + Math.random() * 3; i++) tone(f * (0.85 + Math.random() * 0.4), { at: i * 0.1, len: 0.08, vol: 0.016, type: 'triangle' }); },
+  };
+  (root.Crowd = root.Crowd || {}).sound = { play(name, arg) { try { S[name]?.(arg); } catch (e) { console.warn('sound', name, e); } }, beat, rain, hush() { rain(false); } };
+})(window);

@@ -1,0 +1,5 @@
+/* On top of the shared controller: words that can be read from the corner of an eye, and a heading that never changes height, so the stick stays under the thumb. */
+.pad-head{height:4.5rem;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.pad-head h1{font-size:clamp(1.35rem,6.4vmin,1.9rem);line-height:1.05}.pad-head p{font-size:clamp(.95rem,4vmin,1.15rem)}
+.big[data-button="act"] b{font-size:clamp(1.7rem,9vmin,3rem);line-height:1.06;color:#fff8e8;text-shadow:0 .05em 0 rgb(50 24 14/.75),0 0 .3em rgb(50 24 14/.55)}
+@media (orientation:landscape){.pad-head{height:2.3rem;flex-direction:row;align-items:center;gap:.9rem}.pad-head p{margin:0}}

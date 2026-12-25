@@ -1,0 +1,21 @@
+/* Pick your own pie!  A secret choice. A pie that only one player picked is a feast; if two or more want the same, it ends up in their faces. */
+(({ QH, QHArt: A }) => {
+  const FILL = [['#c9303f', 'dots'], ['#5a4fa0', 'dots'], ['#f0a93a', 'slice'], ['#7fae4c', 'slice'], ['#8a4a2a', 'star'], ['#e97fa9', 'heart'], ['#fff3d6', 'star'], ['#3aa39c', 'dots'], ['#b5602c', 'cross'], ['#d9c33a', 'cross']];
+  const spot = (d, i) => { const c = d.n > 6 ? 3 : d.n > 4 ? 3 : 2, rows = Math.ceil(d.n / c), r = Math.floor(i / c), inRow = r === rows - 1 ? d.n - r * c : c, w = 1000 / c, h = Math.min(420, 1000 / rows); return [500 + ((i % c) - (inRow - 1) / 2) * w, 500 + (r - (rows - 1) / 2) * h]; }, size = (d) => (d.n > 9 ? 0.9 : d.n > 4 ? 1.12 : 1.55);
+  const pie = (g, i, x, y, k) => A.at(g, x, y, () => { const [hex, kind] = FILL[i]; A.oval(g, 0, 26, 128, 100, 'rgba(60,30,10,.2)'); for (let q = 0; q < 14; q++) A.dot(g, Math.cos(q * 0.449) * 108, Math.sin(q * 0.449) * 96, 24, '#d99a4e'); A.oval(g, 0, 0, 104, 92, hex); const l = A.light(hex, 0.55); if (kind === 'dots') for (const [a, b] of [[-40, -30], [10, -46], [50, -14], [-56, 18], [-8, 6], [32, 36], [-24, 50]]) A.dot(g, a, b, 15, l); if (kind === 'slice') for (let q = 0; q < 6; q++) A.oval(g, Math.cos(q * 1.047) * 52, Math.sin(q * 1.047) * 46, 34, 13, l, q * 1.047); if (kind === 'star') A.star(g, 0, 4, 66, l); if (kind === 'heart') A.at(g, -54, -56, () => A.path(g, 'M12 21C5 15.500 2 12 2 8a5 5 0 0 1 10-1.500A5 5 0 0 1 22 8c0 4-3 7.500-10 13z', l), 4.5); if (kind === 'cross') for (const q of [-44, 0, 44]) { A.line(g, [[q, -74], [q, 74]], '#e3ab62', 13); A.line(g, [[-84, q], [84, q]], '#e3ab62', 13); } }, k);
+  QH.mini({
+    id: 'pies', kind: 'together', stage: true, same: true, say: 'Pick your own pie!', how: 'One that nobody else picks', seconds: 5,
+    make: (rnd, { n }) => ({ n: n + 2, order: QH.shuffle(FILL.map((_, i) => i), rnd).slice(0, n + 2) }), start: () => ({ pick: null }),
+    down(s, d, p) { const i = QH.near(d.order.map((_, k) => spot(d, k)), p.x, p.y, 330); if (i < 0) return; s.pick = i; s.r = { ok: true, q: 0, wait: true, note: 'Shh... secret' }; },
+    over: () => ({ ok: false, q: 0, wait: true, note: 'No pie' }),
+    settle: (list) => list.map(({ s }) => (s.pick == null ? QH.miss('No pie', { spare: true }) : list.filter((q) => q.s.pick === s.pick).length === 1 ? QH.win(1, 'All yours') : QH.miss('Shared pie', { flop: 'Splat!', fx: 'pie', spare: true }))),
+    phone(g, s, d, t, me) { d.order.forEach((k, i) => { const [x, y] = spot(d, i), on = s.pick === i; if (on) A.dot(g, x, y, 158 * size(d), me.hex); g.globalAlpha = s.pick != null && !on ? 0.45 : 1; pie(g, k, x, y, size(d) * (on ? 1.05 : 1)); g.globalAlpha = 1; }); },
+    stage(g, t, d, list, o) {
+      A.box(g, -400, -300, 2400, 1300, 0, '#a7bfa0'); for (let i = -3; i < 20; i++) A.box(g, i * 110, -300, 55, 640, 0, 'rgba(255,255,255,.12)'); A.box(g, -400, 330, 2400, 700, 0, '#c48a50'); A.box(g, -400, 322, 2400, 20, 0, '#8a5a30'); A.box(g, 110, 108, 1380, 300, 40, '#fff6e2', '#d9bd8c', 8); const two = d.n > 5, c = two ? Math.ceil(d.n / 2) : d.n, X = (i) => { const r = two && i >= c ? 1 : 0, inRow = r ? d.n - c : c; return [800 + ((r ? i - c : i) - (inRow - 1) / 2) * Math.min(260, 1300 / c), two ? 188 + r * 140 : 250]; };
+      d.order.forEach((k, i) => { const [x, y] = X(i), who = o.over ? list.filter((q) => q.s.pick === i) : [], gone = who.length > 0 && o.t > 0.5; if (!gone) pie(g, k, x, y, two ? 0.53 : 0.86); else { A.oval(g, x, y, 60, 38, '#e6d2a8'); who.forEach((q, j) => { const px = x + (j - (who.length - 1) / 2) * 44; A.dot(g, px, y, 24, '#fff'); A.dot(g, px, y, 20, q.a.hex); A.symbol(g, q.a.color, px, y, 24); }); } });
+      list.forEach(({ s, a, x }) => { a.mitt(g, x, 664, a.size * 0.9, { mood: s.pick != null ? 'happy' : 'focus', look: [Math.sin(t * 2 + a.seat) * 0.8, -0.8], thumb: s.pick != null ? 1 : 0.4 }); if (o.over && a.r?.ok) pie(g, d.order[s.pick], x + 62 * a.size, 664 - 150 * a.size, 0.36); });
+    },
+    bot(b, s, d, t) { b.once('p', b.mem.at ??= b.after() + 0.4 + b.rnd() * 2, () => b.tap(...spot(d, Math.floor(b.rnd() * d.n)))); },
+    demo: { d: { n: 4, order: [0, 2, 5, 8] }, from: 0, to: 2.2, do: [[0, 560, 560, 0], [1.1, 740, 700, 1], [1.25, 740, 700, 0], [2.2, 620, 960, 0]] },
+  });
+})(globalThis);

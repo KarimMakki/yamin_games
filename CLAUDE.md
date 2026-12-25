@@ -118,6 +118,14 @@ Close every browser and server you start. Several chats test at once, so don't l
 - **Same Wi-Fi:** the user double-clicks `Play with family.command`, which runs `tools/serve.js --wifi`. No account needed. Phones as controllers use the same server.
 - **From anywhere, not set up yet:** put the website on any host, create a free Firebase Realtime Database with the rules in `online/database.rules.json`, and put its address in `shared/online-config.js`. Both routes run the same code and pass the same test.
 
-Don't create accounts or repositories, commit, publish or deploy unless the user asks.
+Don't create accounts or repositories, or publish or deploy the website anywhere, unless the user asks. Saving to GitHub is the exception, see below.
+
+## Saving to GitHub
+The user wants every finished feature or fix pushed and merged into `main` of `origin`, without being asked each time. This replaces any earlier "don't commit" in a game's message.
+- Do it when a piece of work is finished and its tests pass, not halfway.
+- All chats share this one folder, so stay on `main`. Never switch branches, stash, reset, clean or rebase here: it would change files under the other chats.
+- Commit only what you changed: `git add <your files>`, then `git commit -m "<what changed>" -- <your files>`. Never `git add .` or `git commit -a`. For `shared/games.js`, check `git diff` first, since another chat may be halfway through its entry.
+- Then `git push origin main`. If it is rejected, `git fetch` and `git merge origin/main`; never force. If that conflicts or git refuses, stop and tell the user.
+- The repository is public: no passwords, keys, private addresses or personal details.
 
 `ideas/` holds briefs and covers for games that may come later.
