@@ -20,4 +20,6 @@ window.COZY_GAMES = [
     ready: true },
   { id: 'ghost-in-the-house', title: 'Ghost in the House', players: '2 to 8, with phones', blurb: 'Haunt it, or hunt the ghost',
     ready: true },
+  { id: 'snowball-fight', title: 'Snowball Fight', players: '2 to 8, with phones', blurb: 'Throw, slide, stay warm',
+    ready: true },
 ];
