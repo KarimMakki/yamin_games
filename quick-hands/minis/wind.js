@@ -1,0 +1,20 @@
+/* Wind it up!  Draw circles around the key, round and round. Afterwards the clockwork mice run. */
+(({ QH, QHArt: A }) => {
+  const NEED = 7;
+  const key = (g, x, y, k, turn, hex) => A.at(g, x, y, () => { A.box(g, -22, -10, 44, 70, 10, '#a87a2c'); for (const q of [-1, 1]) { A.oval(g, q * 88, 0, 82, 60, '#e0a93a'); A.oval(g, q * 92, 0, 40, 27, hex); } A.dot(g, 0, 0, 40, '#c98f2a'); A.dot(g, 0, 0, 16, '#8a5a1c'); }, k, turn);
+  const mouse = (g, x, y, k, t, run) => A.at(g, x, y, () => { A.path(g, `M-70 0C-120 ${10 + Math.sin(t * 9) * 14} -120 -40 -150 ${-20 + Math.sin(t * 9) * 10}`, null, '#e0a0a8', 7); A.dot(g, -34, 10, 19, '#5a4a48'); A.dot(g, 34, 10, 19, '#5a4a48'); A.line(g, [[-34 + Math.cos(run) * 12, 10 + Math.sin(run) * 12], [-34 - Math.cos(run) * 12, 10 - Math.sin(run) * 12]], '#c9b8a8', 5); A.line(g, [[34 + Math.cos(run) * 12, 10 + Math.sin(run) * 12], [34 - Math.cos(run) * 12, 10 - Math.sin(run) * 12]], '#c9b8a8', 5); A.path(g, 'M-78 4C-78-64 20-76 96-8C100 4 92 8 80 8H-70Z', '#a9a4ae', '#7a7480', 5); A.dot(g, 24, -50, 22, '#c4bfc8'); A.dot(g, 24, -50, 12, '#e9a9b0'); A.dot(g, 58, -24, 6, A.C.ink); A.dot(g, 98, -6, 8, '#d0606c'); }, k);
+  QH.mini({
+    id: 'wind', kind: 'fast', say: 'Wind it up!', how: 'Draw circles, round and round', seconds: 6, start: () => ({ a: 0, last: null }),
+    down(s, d, p) { s.last = Math.atan2(p.y - 500, p.x - 500); },
+    move(s, d, p, t, me) { if (s.last == null) return; if (Math.hypot(p.x - 500, p.y - 500) < 50) return; const a = Math.atan2(p.y - 500, p.x - 500); let q = a - s.last; if (q > Math.PI) q -= A2; if (q < -Math.PI) q += A2; s.last = a; s.a = Math.round((s.a + q) * 1000) / 1000; if (Math.abs(s.a) >= NEED * A2) s.r = QH.win(1 - t / 8, QH.sec(t / me.pace)); },
+    up(s) { s.last = null; }, over: (s) => { const n = Math.abs(s.a) / A2; return QH.miss(`${n.toFixed(1)} of ${NEED} turns`, n < NEED * 0.4 ? { flop: 'Tick... tock...', fx: 'asleep' } : {}); },
+    phone(g, s, d, t, me) { const k = Math.min(1, Math.abs(s.a) / A2 / NEED); A.ring(g, 500, 500, 420, '#ead4a8', 64); g.lineCap = 'round'; g.strokeStyle = me.hex; g.lineWidth = 64; if (k > 0) { g.beginPath(); g.arc(500, 500, 420, -Math.PI / 2, -Math.PI / 2 + k * A2 * (s.a < 0 ? -1 : 1), s.a < 0); g.stroke(); } key(g, 500, 500, 1.7, s.a, '#fff4de'); if (Math.abs(s.a) < 0.5) for (const q of [0, Math.PI]) A.at(g, 500, 500, () => { g.strokeStyle = 'rgba(80,50,20,.4)'; g.lineWidth = 18; g.beginPath(); g.arc(0, 0, 320, -0.9, 0.3); g.stroke(); A.at(g, Math.cos(0.36) * 320, Math.sin(0.36) * 320, () => A.poly(g, [[-40, -8], [40, -8], [0, 46]], 'rgba(80,50,20,.4)'), 1, 0.36); }, 1, q); },
+    tv(g, s, d, t, a) {
+      const n = Math.min(1, Math.abs(s.a) / A2 / NEED); if (a.over && s.r) { const go = Math.min(1, a.since / 0.25), x = s.r.ok ? 180 + Math.sin(a.since * 2.4) * 120 : 226 + Math.min(18 + n * 40, a.since * 26); A.at(g, x, 258, () => { if (s.r.ok && Math.cos(a.since * 2.4) < 0) g.scale(-1, 1); mouse(g, 0, 0, 0.82, t, a.since * 12 * (s.r.ok ? 1 : 0.2)); key(g, -14, -68, 0.22, a.since * (s.r.ok ? -10 : -2) * go, a.hex); }); if (!s.r.ok) a.mitt(g, 72, 276, 0.72, { mood: 'sad' }); else a.mitt(g, x, 226, 0.62, { mood: 'happy' }); return; }
+      mouse(g, 236, 256, 0.95, t * 0.2, 0); key(g, 222, 140, 0.44, s.a, a.hex); A.box(g, 215, 164, 14, 30, 4, '#a87a2c'); for (let i = 0; i < NEED; i++) A.dot(g, 160 + i * 25, 40, 8, i < n * NEED - 0.02 ? A.C.honey : 'rgba(80,50,20,.22)'); a.mitt(g, 82 + Math.cos(s.a) * 7, 276 + Math.sin(s.a) * 5, 0.76, { mood: 'focus', look: [0.8, -0.2], thumb: 0.6 + Math.sin(s.a) * 0.4 });
+    },
+    bot(b, s, d, t, me) { const m = b.mem; m.at ??= b.after(); if (t < m.at) return; if (!b.held) { m.a = 0; m.v = 11.4 * b.quick * (0.85 + b.rnd() * 0.3) / me.pace ** 0.85 * (b.slip() ? 0.6 : 1); b.down(780, 500); } m.a += m.v / 60; b.to(500 + Math.cos(m.a) * 280, 500 + Math.sin(m.a) * 280); },
+    demo: { from: 0, to: 2.6, do: Array.from({ length: 40 }, (_, i) => [i * 0.066, 500 + Math.cos(i * 0.5 - 1) * 290, 500 + Math.sin(i * 0.5 - 1) * 290, 1]) },
+  });
+  const A2 = Math.PI * 2;
+})(globalThis);
