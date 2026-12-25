@@ -1,0 +1,64 @@
+/* The shell of every phone game, made to be read from the sofa. The game draws in #stage; colors and fonts come from theme.css. */
+html,body{height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;height:100dvh}
+.topbar{flex:none;position:relative;z-index:30}
+.stage{flex:1;min-height:0;position:relative;overflow:hidden}
+.join-chip{border:0;border-radius:99px;padding:.45rem 1rem;background:rgb(255 241 214/.12);color:var(--on-room);font-weight:800;white-space:nowrap}
+:fullscreen .in-play .topbar,.in-play:fullscreen .topbar,:fullscreen body.in-play .topbar{display:none}
+[hidden]{display:none!important}
+
+.party{--u:min(1.05vw,1.85vh);position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:calc(4rem + env(safe-area-inset-top)) 1.5rem 1.5rem;overflow:auto;font-size:clamp(1rem,calc(var(--u)*1.35),2rem)}
+.party.note,.party.lobby{background:radial-gradient(70vw 60vh at 50% 0,rgb(255 207 122/.2),transparent 70%),linear-gradient(var(--room),var(--room-deep))}
+.party.pause,.party.results{background:rgb(12 24 22/.72);backdrop-filter:blur(5px)}
+.party h2{font-size:clamp(1.7rem,calc(var(--u)*3.6),4.4rem);text-shadow:0 .06em 0 rgb(10 24 22/.5)}
+.party p{margin:.3em 0;font-weight:700}
+.party .btn{min-height:max(48px,3em);font-size:1em;padding:.6em 1.4em}
+.party .warn{color:#ffd27d}
+.note .party-in,.pause .party-in,.results .party-in{display:flex;flex-direction:column;align-items:center;gap:1em;text-align:center;max-width:46em;animation:sheet .4s var(--ease)}
+.note ol{margin:0;padding-left:1.3em;text-align:left;font-weight:700;line-height:1.9}
+.party .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:.8em}
+
+.join-card{display:flex;flex-direction:column;align-items:center;gap:.6em;padding:1.2em 1.4em;border-radius:var(--r-l);background:var(--paper);color:var(--ink);box-shadow:var(--lift),inset 0 0 0 .3em var(--paper-2);text-align:center}
+.join-card p{margin:.15em 0;font-weight:700;color:var(--ink-soft)}.join-card b{font-size:1.1em}.join-card strong{color:var(--ink);white-space:nowrap}
+.join-card .code{font:400 2.7em/1 var(--display);letter-spacing:.14em;margin:.15em -.14em 0 0;color:var(--ink)}
+.join-card .warn{color:#a8281a;max-width:18em}
+.qr{width:clamp(170px,calc(var(--u,10px)*24),52vh);aspect-ratio:1;border-radius:10px;overflow:hidden;background:#fff}.qr svg{display:block;width:100%;height:100%}
+.pause .join-card{flex-direction:row;font-size:.8em;padding:.8em 1.2em}.pause .qr{width:clamp(110px,calc(var(--u)*11),220px)}
+.sheet .join-card{box-shadow:none;padding:0}
+
+.lobby .party-in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(1.2rem,3vw,4rem);align-items:center;width:min(100%,94rem)}
+.who-plays{display:grid;gap:1em;min-width:0}
+.tagline{font:400 1.45em/1.2 var(--display)!important;margin:0!important;text-wrap:balance}
+.slots{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.55em}
+.slots li{position:relative;display:flex;align-items:center;gap:.6em;min-width:0;min-height:3.1em;padding:.4em .8em .4em .5em;border-radius:var(--r-m);background:var(--paper);color:var(--ink);box-shadow:var(--lift)}
+.slots b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1.12em}
+.slots small{font-weight:800;color:var(--ink-soft)}
+.slots .new{animation:arrive .5s var(--bounce)}@keyframes arrive{from{transform:scale(.6);opacity:0}}
+.slots .free{background:rgb(10 24 22/.28);color:var(--on-room-soft);box-shadow:none}.slots .free b{font-weight:700;opacity:.75}
+.slots .bot{background:var(--paper-2)}.slots .away{opacity:.55}
+.hole,.party .token{flex:none;width:2.1em;height:2.1em}.party .token svg{width:1.15em;height:1.15em}
+.hole{border-radius:50%;border:2px dashed currentColor;opacity:.5}
+.won{font-weight:800;color:var(--honey-deep);white-space:nowrap}
+.kick{position:absolute;right:.35em;top:50%;translate:0 -50%;width:36px;height:36px;border:0;border-radius:50%;background:var(--ink);color:var(--paper);font-size:1.3rem;line-height:1;opacity:0}
+.slots li:hover .kick,.kick:focus-visible{opacity:1}
+.dials{display:flex;flex-wrap:wrap;gap:.8em 1.6em}.dials:empty{display:none}
+.dial{display:grid;gap:.25em;font-weight:800}.dial .seg{color:var(--ink)}.dial .seg label{flex:1 0 auto}.dial .seg span{min-height:2.5em;padding:0 .9em;white-space:nowrap}
+.dial .step{display:flex;align-items:center;gap:.7em}.dial .step b{min-width:1.2em;text-align:center;font-size:1.25em}.dial .step .btn{min-height:2.5em;width:2.8em;padding:0;font-size:1.05em}
+.party .start{font:400 1.5em/1.1 var(--display);min-height:2.6em}
+.quiet{margin:0!important;color:var(--on-room-soft);min-height:1.5em;text-align:center}
+
+.places{list-style:none;margin:0;padding:0;display:grid;gap:.45em;width:min(90vw,30em)}
+.places[data-n="6"],.places[data-n="7"],.places[data-n="8"]{grid-template-columns:1fr 1fr;width:min(92vw,50em)}
+.places li{display:flex;align-items:center;gap:.7em;padding:.45em .9em;border-radius:var(--r-m);background:rgb(255 241 214/.14);font-weight:800;text-align:left}
+.places .first{background:var(--paper);color:var(--ink);box-shadow:var(--lift)}
+.places i{font:400 1.05em/1 var(--display);min-width:2.2em}.places b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.places li:not(.first) .won{color:var(--honey)}
+
+.count{position:fixed;inset:0;z-index:25;display:grid;place-items:center;pointer-events:none}
+.count b{font:400 min(46vh,34vw)/1 var(--display);color:var(--paper);text-shadow:0 .05em 0 var(--ink),0 0 .3em rgb(0 0 0/.4);animation:count .7s var(--ease) both}.count .go{color:var(--honey);font-size:min(34vh,26vw)}
+@keyframes count{0%{transform:scale(1.7);opacity:0}25%{transform:none;opacity:1}75%{opacity:1}100%{transform:scale(.85);opacity:0}}
+
+@media (max-width:820px),(max-aspect-ratio:1/1){
+  .lobby .party-in{grid-template-columns:minmax(0,1fr);justify-items:center}.who-plays{width:100%}.party{place-items:start center}
+  .join-card{flex-direction:row;padding:1em;gap:1em}.qr{width:130px}.sheet .join-card{flex-direction:column}.join-card strong{white-space:normal;overflow-wrap:anywhere}
+}

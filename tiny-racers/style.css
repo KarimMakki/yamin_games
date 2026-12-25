@@ -1,0 +1,29 @@
+/* Tiny Racers: the race is one canvas; the card before a race and the board after it lie on top. --v is one percent of the visible track. */
+.stage{container-type:size}.stage>*{--v:min(1cqw,1.777cqh)}
+.race{position:absolute;inset:0;width:100%;height:100%;display:block}
+.over{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.card{display:grid;justify-items:center;gap:calc(var(--v)*.5);max-width:calc(var(--v)*62);padding:calc(var(--v)*1.8) calc(var(--v)*3.4) calc(var(--v)*2);border-radius:calc(var(--v)*1.6);background:var(--paper);color:var(--ink);text-align:center;box-shadow:0 calc(var(--v)*1.2) calc(var(--v)*4) rgb(20 10 5/.55),inset 0 0 0 calc(var(--v)*.4) var(--honey);animation:drop .55s var(--bounce) both}
+.card.gone{animation:lift .35s var(--ease) both}
+.card small{font-weight:800;font-size:calc(var(--v)*1.75);color:var(--ink-soft)}
+.card h2{font-size:calc(var(--v)*5.2)}
+.card p{margin:0;font-weight:700;font-size:calc(var(--v)*2);line-height:1.25;text-wrap:balance}
+.card .ask{margin-top:calc(var(--v)*.5);padding:calc(var(--v)*.5) calc(var(--v)*1.5);border-radius:99px;background:var(--honey);font-weight:800;font-size:calc(var(--v)*1.8)}
+@keyframes drop{from{opacity:0;transform:translateY(-12%) rotate(-2deg) scale(.9)}}
+@keyframes lift{to{opacity:0;transform:translateY(-14%) scale(.94)}}
+
+.over.dim{background:rgb(24 13 8/.6);animation:dim .4s both}@keyframes dim{from{background:rgb(24 13 8/0)}}
+.boardbox{width:calc(var(--v)*66);padding:calc(var(--v)*1.6) calc(var(--v)*2.4) calc(var(--v)*2);border-radius:calc(var(--v)*1.8);background:var(--paper);color:var(--ink);box-shadow:0 calc(var(--v)*1.2) calc(var(--v)*4) rgb(20 10 5/.55),inset 0 0 0 calc(var(--v)*.4) var(--paper-2);animation:drop .5s var(--bounce) both}
+.boardbox h2{font-size:calc(var(--v)*3.3);text-align:center;margin-bottom:calc(var(--v)*1)}
+.rows{--h:calc(var(--v)*4.6);position:relative;height:calc(var(--h)*var(--n));margin:0;padding:0;list-style:none}
+.rows li{position:absolute;inset:0 0 auto;height:calc(var(--h) - var(--v)*.55);transform:translateY(calc(var(--h)*var(--at)));display:grid;grid-template-columns:calc(var(--v)*5.6) calc(var(--v)*3.6) minmax(0,1fr) calc(var(--v)*11) calc(var(--v)*6) calc(var(--v)*7.4);align-items:center;gap:calc(var(--v)*.8);padding:0 calc(var(--v)*1.2) 0 calc(var(--v)*.8);border-radius:calc(var(--v)*1.1);background:var(--paper-2);font-weight:800;font-size:calc(var(--v)*2.1);transition:transform .8s var(--ease),background .4s;animation:row .4s var(--ease) both;animation-delay:calc(var(--i)*70ms)}
+@keyframes row{from{opacity:0}}
+.rows li.best{background:var(--honey)}
+.rows i{font:400 calc(var(--v)*2.4)/1 var(--display)}
+.rows .token{width:calc(var(--v)*3.4);height:calc(var(--v)*3.4)}.rows .token svg{width:55%;height:55%}
+.rows b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rows span{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rows .time{color:var(--ink-soft);font-size:.86em}.rows .gain{color:#a8421a}.rows .best .gain{color:var(--ink)}
+.rows .sum{font:400 calc(var(--v)*2.5)/1 var(--display)}
+
+/* four settings in two rows, so the lobby fits every TV */
+.dials{gap:.6em 1.1em}.lobby .dial .seg span{padding:0 .8em;min-height:2.3em}.lobby .dial .step .btn{min-height:2.3em}.who-plays{gap:.75em}

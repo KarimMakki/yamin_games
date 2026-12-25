@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#24443d">
+<meta name="description" content="Cozy board games to play in your browser, alone or together.">
+<title>The Cozy Shelf</title>
+<link rel="icon" href="shared/icon.svg">
+<link rel="stylesheet" href="shared/theme.css">
+<style>
+body{display:flex;flex-direction:column;overflow-x:hidden}
+header{position:relative;text-align:center;padding:clamp(6.5rem,17vh,9.5rem) 1rem 2.2rem}
+.lamp{position:absolute;top:0;left:50%;translate:-50% 0;width:170px;height:auto;pointer-events:none}
+h1{font-size:clamp(2.5rem,9vw,4.6rem);color:var(--paper);text-shadow:0 4px 0 rgb(10 24 22/.45)}
+header p{margin:.7rem 0 0;font-size:1.15rem;font-weight:600}
+.shelf{list-style:none;margin:0 auto;padding:0 clamp(1rem,4vw,3rem) 3rem;width:100%;max-width:1180px;display:grid;grid-template-columns:repeat(4,1fr);row-gap:2.6rem}
+.shelf li{position:relative;padding:0 clamp(.4rem,1.1vw,.9rem) 20px;display:flex;align-items:flex-end}
+.shelf li::before{content:"";position:absolute;inset:auto 0 0;height:20px;background:linear-gradient(#92603d 3px,#744528 3px,#5a331d);box-shadow:0 16px 16px -4px rgb(8 18 16/.45)}
+.shelf li:nth-child(4n+1)::before{border-radius:6px 0 0 6px;left:-14px}
+.shelf li:nth-child(4n)::before{border-radius:0 6px 6px 0;right:-14px}
+.shelf .things{justify-content:center}
+.things svg{width:78%;height:auto;display:block}
+.box{position:relative;display:block;width:100%;color:var(--ink);text-decoration:none;border-radius:7px 7px 3px 3px;background:var(--paper);overflow:hidden;box-shadow:inset 0 0 0 1px rgb(255 255 255/.2),7px 0 0 -2px rgb(20 12 8/.55),0 0 22px rgb(8 18 16/.35);transform-origin:50% 100%;transition:transform .35s var(--bounce)}
+.box img{display:block;width:100%;height:auto;aspect-ratio:300/270}
+.label{display:block;padding:.75rem .85rem .85rem;min-height:8rem}
+.label b{display:block;font:400 clamp(1.25rem,2vw,1.6rem)/1.05 var(--display)}
+.label span{display:block;font-size:.93rem;line-height:1.35;font-weight:600;color:var(--ink-soft);margin-top:.3rem}
+a.box:hover,a.box:focus-visible{transform:translateY(-10px) rotate(-1.5deg)}
+a.box:active{transform:translateY(-3px)}
+div.box{filter:saturate(.8) brightness(.86)}
+.soon{position:absolute;z-index:1;top:-13px;left:50%;translate:-50% 0;white-space:nowrap;padding:.25rem .8rem;border-radius:99px;background:var(--honey);color:var(--ink);font-weight:800;font-size:.88rem;rotate:-3deg;box-shadow:var(--lift)}
+footer a{color:var(--honey);font-weight:800;padding:.6rem;display:inline-block}
+footer{margin-top:auto;text-align:center;padding:1rem 1rem 2rem;color:var(--on-room-soft);font-weight:600}
+@media(max-width:860px){.shelf{grid-template-columns:repeat(2,1fr);max-width:560px}
+ .shelf li:nth-child(n)::before{border-radius:0;left:0;right:0}
+ .shelf li:nth-child(odd)::before{border-radius:6px 0 0 6px;left:-10px}.shelf li:nth-child(even)::before{border-radius:0 6px 6px 0;right:-10px}}
+</style>
+</head>
+<body>
+<header>
+  <svg class="lamp" viewBox="0 0 170 110" aria-hidden="true"><path d="M85 0V38" stroke="#28150d" stroke-width="4"/><circle cx="85" cy="88" r="15" fill="#fff1c4"/><path d="M85 34C50 34 26 58 20 88H150C144 58 120 34 85 34Z" fill="#cf4030"/><path d="M20 88H150" stroke="#a32f22" stroke-width="6" stroke-linecap="round"/><path d="M42 74C48 58 58 49 72 45" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/></svg>
+  <h1>The Cozy Shelf</h1>
+  <p>Pick a box, gather round, and play.</p>
+</header>
+<main><ul class="shelf" id="shelf"></ul></main>
+<footer>Play alone, or share one screen with friends.<br><a href="shared/example-phones/index.html">Try your phones as controllers</a></footer>
+<template id="things"><svg viewBox="0 0 220 230">
+<g fill="#3f8f4f"><path d="M78 128C40 120 14 92 12 58C48 62 74 88 78 128Z"/><path d="M80 128C62 90 66 44 92 14C114 48 108 96 80 128Z" fill="#4fa35f"/><path d="M82 128C92 92 118 66 156 62C152 98 124 124 82 128Z"/><path d="M80 130C52 134 28 124 14 104" fill="none" stroke="#2f7340" stroke-width="7" stroke-linecap="round"/></g>
+<path d="M86 118C84 86 86 54 92 28M74 116C64 94 46 76 26 66M92 118C104 96 122 80 142 70" fill="none" stroke="#24552f" stroke-width="3" stroke-linecap="round"/>
+<path d="M36 128H126L114 230H48Z" fill="#cf6a45"/><path d="M96 128H126L114 230H92Z" fill="#000" opacity=".13"/><rect x="30" y="118" width="102" height="24" rx="6" fill="#e07f58"/>
+<path d="M176 176h18a17 17 0 0 1 0 34h-20" fill="none" stroke="#f6dfb8" stroke-width="9"/><path d="M130 164h52v48a18 18 0 0 1-18 18h-16a18 18 0 0 1-18-18Z" fill="#fff1d6"/><path d="M130 184h52v12h-52Z" fill="#2f6f60"/>
+<path d="M146 152q-8-9 0-18t0-18M164 152q-8-9 0-18t0-18" fill="none" stroke="#fff1d6" stroke-opacity=".45" stroke-width="5" stroke-linecap="round"/></svg></template>
+<script src="shared/games.js"></script>
+<script>
+document.getElementById('shelf').innerHTML = COZY_GAMES.map((g) => {
+  const inside = `<img src="shared/covers/${g.id}.svg" alt="" width="300" height="270"><span class="label"><b>${g.title}</b><span>${g.blurb}</span><span>${g.players}</span></span>`;
+  return `<li>${g.ready ? `<a class="box" href="${g.id}/index.html">${inside}</a>` : `<span class="soon">Coming soon</span><div class="box">${inside}</div>`}</li>`;
+}).join('') + `<li class="things" aria-hidden="true">${document.getElementById('things').innerHTML}</li>`;
+</script>
+</body>
+</html>

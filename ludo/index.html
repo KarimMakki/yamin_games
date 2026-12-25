@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#24443d">
+<title>Ludo</title>
+<link rel="icon" href="../shared/icon.svg">
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="table">
+  <div class="board"><div class="frame wood-dark"><div class="grid" id="grid"></div></div></div>
+  <div class="side">
+    <div id="players"></div>
+    <div class="say"><div class="status" id="status" aria-live="polite"></div><button type="button" class="why" id="why" aria-label="Explain the rule" title="Explain the rule">?</button></div>
+    <div class="desk"><div id="wheel"></div><div id="talk"></div></div>
+  </div>
+</main>
+<script src="../shared/core.js"></script>
+<script src="../shared/online-config.js"></script>
+<script src="../shared/cozy.js"></script>
+<script src="../shared/online.js"></script>
+<script src="../shared/wheel.js"></script>
+<script src="../shared/match.js"></script>
+<script src="rules.js"></script>
+<script src="ai.js"></script>
+<script src="words.js"></script>
+<script src="art.js"></script>
+<script src="fx.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

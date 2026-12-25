@@ -1,0 +1,33 @@
+/* The ghost's map and the hunters' glowing phone. The joystick and buttons come from the shelf's own controller. */
+.view-ghost,.view-hunt{touch-action:none;position:relative}
+.gh,.hu{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+.hands{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.hands .pad-head{display:none}
+/* ghost */
+.mid{flex:none;width:var(--map);margin:0 auto;display:flex;flex-direction:column}
+.mid canvas{display:block;width:var(--map);height:calc(var(--map)/1.5);border-radius:10px;background:#20264c;box-shadow:0 4px 14px rgb(0 0 0/.4)}
+.info{display:flex;align-items:center;gap:.6rem;height:32px;padding:0 4px;font-weight:800}
+.left-time{font:400 1.3rem/1 var(--display);min-width:2.5em}.done{white-space:nowrap;font-size:1.02rem}
+.energy{position:relative;flex:1;height:22px;border-radius:99px;background:rgb(10 14 34/.6);overflow:hidden}
+.energy i{position:absolute;inset:3px auto 3px 3px;max-width:calc(100% - 6px);border-radius:99px;background:#a8f0dc;transition:width .12s linear}.energy.low i{background:#ff9a7d}
+.energy span{position:absolute;inset:0;display:grid;place-items:center;font-size:.82rem;color:#fff;text-shadow:0 0 3px #101430,0 0 3px #101430,0 1px 2px #101430}
+.tip{margin:0;height:30px;display:grid;place-items:center;font-weight:800;font-size:clamp(.9rem,4vmin,1.05rem);line-height:1.1;text-align:center;white-space:nowrap}.tip.hot{color:#ffe08a}
+.gh .zone.right{flex:1.12}
+.gh .big{transition:transform .06s,box-shadow .06s,opacity .2s}.gh .big.dim{opacity:.5}.gh .big b{font-size:clamp(1rem,5.2vmin,1.45rem);overflow-wrap:normal}
+.gh .big.now:not(.down){box-shadow:0 8px 0 rgb(0 0 0/.3),0 0 0 4px #fff,inset 0 -8px 0 rgb(0 0 0/.1)}
+/* sideways: the map sits between the thumbs */
+.gh.wide .mid{position:absolute;inset:0 0 0;pointer-events:none;justify-content:center;z-index:2}
+.gh.wide .hands{position:absolute;inset:0}.gh.wide .pad{gap:calc(var(--map) + 16px)}.gh.wide .zone.right{flex:1}
+.gh.wide .zone[data-n="3"]{grid-template:1fr 1fr 1fr/1fr}.gh.wide .zone[data-n="3"] .big:first-child{grid-column:auto}
+.gh.wide .tip{height:28px}
+/* hunters: dark when cold, a warm lamp when the ghost is close */
+.view-hunt{--warm:0;--pulse:0}
+.strip{position:relative;z-index:3}
+.view-hunt::before{content:"";position:fixed;inset:0;background:#0d1024;opacity:calc(.62 - .62*var(--warm));pointer-events:none}
+.heat{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 42%,#fffbe6 0,#ffe08a 38%,#ffb443 78%);opacity:var(--warm)}
+.warm{position:relative;flex:none;display:grid;justify-items:center;padding:.3rem 1rem .5rem;text-align:center;margin:.2rem auto;border-radius:18px;min-width:14rem;color:#fff1d6;background:rgb(16 20 48/.62)}
+.warm .word{font:400 clamp(1.5rem,8vmin,2.3rem)/1.1 var(--display);transform:scale(calc(1 + .1*var(--pulse)))}.warm span{font-weight:700;font-size:1rem}
+.hu .zone.holds-stick{background:rgb(16 20 48/.36)}
+.hu .big{background:linear-gradient(to top,var(--honey) var(--battery),#8d8397 var(--battery));color:var(--ink)}
+.shining .big{background:linear-gradient(to top,#fff3b8 var(--battery),#a79db0 var(--battery));box-shadow:0 0 34px #ffe08a,0 1px 0 rgb(0 0 0/.3)}.empty .big{filter:grayscale(.5) brightness(.85)}
+@media(orientation:landscape){.warm{position:absolute;left:50%;top:0;translate:-50% 0;z-index:2;padding:.2rem 1rem .35rem;margin:0}.hu .hands{padding-top:0}.hu .pad{gap:min(30vw,17rem)}}

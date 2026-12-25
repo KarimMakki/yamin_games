@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#24443d">
+<title>World Conquest</title>
+<link rel="icon" href="../shared/icon.svg">
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="table">
+  <div class="board"><div class="mat wood"><div id="map"></div></div></div>
+  <div class="side">
+    <div id="players"></div>
+    <div class="says"><div class="info" id="info"></div><div class="status" id="status" aria-live="polite"></div></div>
+    <div class="panel"><div id="arena" hidden></div><div id="controls"></div></div>
+    <div id="hand"></div>
+  </div>
+</main>
+<script src="../shared/core.js"></script>
+<script src="../shared/online-config.js"></script>
+<script src="../shared/cozy.js"></script>
+<script src="../shared/online.js"></script>
+<script src="../shared/wheel.js"></script>
+<script src="../shared/match.js"></script>
+<script src="world.js"></script>
+<script src="map.js"></script>
+<script src="rules.js"></script>
+<script src="ai.js"></script>
+<script src="board.js"></script>
+<script src="battle.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

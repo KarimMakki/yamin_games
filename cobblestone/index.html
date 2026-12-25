@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#24443d">
+<title>Cobblestone</title>
+<link rel="icon" href="../shared/icon.svg">
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="table">
+  <div class="board"><div class="town wood-dark" id="town" data-time="dusk"><div class="ring" id="ring">
+    <div class="square" id="square"></div>
+    <div class="stage" id="stage"><div id="show"></div></div>
+  </div></div></div>
+  <div class="side">
+    <div id="players"></div>
+    <div class="talk" id="talk"><div class="status" id="status" aria-live="polite"></div><div class="choices" id="choices"></div><div class="tip" id="tip"></div></div>
+    <div class="tools" id="tools"></div>
+    <ol class="news" id="news" aria-label="Town news"></ol>
+  </div>
+</main>
+<script src="../shared/core.js"></script>
+<script src="../shared/online-config.js"></script>
+<script src="../shared/cozy.js"></script>
+<script src="../shared/online.js"></script>
+<script src="../shared/wheel.js"></script>
+<script src="../shared/match.js"></script>
+<script src="town.js"></script>
+<script src="cards.js"></script>
+<script src="rules.js"></script>
+<script src="ai.js"></script>
+<script src="art.js"></script>
+<script src="fx.js"></script>
+<script src="desk.js"></script>
+<script src="guide.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

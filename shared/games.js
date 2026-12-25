@@ -1,0 +1,23 @@
+/* The shelf, in order. A game's chat flips only its own `ready` line when the game is finished. */
+window.COZY_GAMES = [
+  { id: 'cobblestone', title: 'Cobblestone', players: '2 to 6 players', blurb: 'Buy streets, build, collect rent',
+    ready: true },
+  { id: 'world-conquest', title: 'World Conquest', players: '2 to 6 players', blurb: 'Armies, borders, big battles',
+    ready: true },
+  { id: 'honeycomb-isle', title: 'Honeycomb Isle', players: '3 to 4 players', blurb: 'Settle, trade, grow',
+    ready: true },
+  { id: 'ludo', title: 'Ludo', players: '2 to 4 players', blurb: 'Spin a six, race home',
+    ready: true },
+  { id: 'chinese-checkers', title: 'Chinese Checkers', players: '2 to 6 players', blurb: 'Hop across the star',
+    ready: true },
+  { id: 'hnefatafl', title: 'Hnefatafl', players: '2 players', blurb: 'Help the Viking king escape',
+    ready: true },
+  { id: 'snakes-and-ladders', title: 'Snakes and Ladders', players: '2 to 6 players', blurb: 'Climb up, slide down',
+    ready: true },
+  { id: 'bumper-sheep', title: 'Bumper Sheep', players: '2 to 8, with phones', blurb: 'Bump the others off the island',
+    ready: true },
+  { id: 'tiny-racers', title: 'Tiny Racers', players: '2 to 8, with phones', blurb: 'Race toy cars around the house',
+    ready: true },
+  { id: 'ghost-in-the-house', title: 'Ghost in the House', players: '2 to 8, with phones', blurb: 'Haunt it, or hunt the ghost',
+    ready: true },
+];

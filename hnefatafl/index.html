@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#13233a">
+<title>Hnefatafl</title>
+<link rel="icon" href="../shared/icon.svg">
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="tafl">
+<div class="winter" aria-hidden="true"><div id="scene"></div><i class="snow s1"></i><i class="snow s2"></i><i class="snow s3"></i><i class="hearth"></i></div>
+<main class="table">
+  <div class="board">
+    <i class="torch left" aria-hidden="true"></i><i class="torch right" aria-hidden="true"></i>
+    <div class="hall" id="hall">
+      <div class="layer plate wood-dark" id="plate"></div>
+      <svg class="layer" id="under" aria-hidden="true"></svg>
+      <div class="layer" id="pieces" aria-hidden="true"></div>
+      <div class="layer glowlight" aria-hidden="true"></div>
+      <svg class="layer" id="over" aria-hidden="true"></svg>
+      <div class="layer finish" aria-hidden="true"></div>
+      <div class="layer cells" id="cells" role="group" aria-label="The board"></div>
+      <div class="layer" id="sparks" aria-hidden="true"></div>
+    </div>
+  </div>
+  <div class="side">
+    <ul class="players" id="players"></ul>
+    <div class="say">
+      <div class="status" id="status" aria-live="polite"></div>
+      <div class="tip"><p id="tip" aria-live="polite"></p><button type="button" class="ask" id="ask" aria-label="Explain the rules for this moment" title="Explain">?</button></div>
+      <div class="hello"><b>First time here?</b><button type="button" class="btn primary" id="learn">Learn in one minute</button><button type="button" class="btn" id="later">Skip</button></div>
+    </div>
+    <div class="acts" id="acts">
+      <button type="button" class="btn" id="undo"></button>
+      <button type="button" class="btn" id="hint"></button>
+      <button type="button" class="btn primary" id="go" disabled>Move</button>
+    </div>
+  </div>
+</main>
+<script src="../shared/core.js"></script>
+<script src="../shared/online-config.js"></script>
+<script src="../shared/cozy.js"></script>
+<script src="../shared/online.js"></script>
+<script src="../shared/wheel.js"></script>
+<script src="../shared/match.js"></script>
+<script src="rules.js"></script>
+<script src="ai.js"></script>
+<script src="art.js"></script>
+<script src="lesson.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+/* The board is a little taller than wide, because of the start tray under square 1. */
+.board{width:calc(var(--board)*var(--fit,.93))}
+.frame{padding:2.6%;border-radius:var(--r-l);box-shadow:var(--lift),inset 0 0 0 3px var(--walnut-dark),inset 0 3px 0 3px rgb(255 220 170/.18)}
+.frame svg{display:block;width:100%;height:auto;overflow:visible}
+@media (max-width:820px),(max-aspect-ratio:1/1){.board{--board:min(calc(100vw - 1.5rem),calc((100dvh - 330px)*.93),700px);--fit:1}}
+
+.frame text{font-family:var(--body);font-weight:900;user-select:none}
+.num text{font-size:27px;fill:var(--ink-soft);stroke:#fff1d6;stroke-width:7;stroke-linejoin:round;paint-order:stroke}
+.frame .start{font:400 40px var(--display);fill:var(--on-room)}
+.target{fill:var(--honey);opacity:0;pointer-events:none}
+.edge{fill:none;stroke:#d8321f;stroke-width:10;transform-box:fill-box;transform-origin:center}
+.target.on{opacity:1}
+.edge.on{animation:edge .7s ease-in-out infinite alternate}
+@keyframes edge{to{transform:scale(1.16)}}
+.choose svg{cursor:pointer}
+
+/* room for two lines, so that the wheel never jumps */
+.status{min-height:2.5em;line-height:1.25}
+@media (max-width:820px) and (max-height:700px){.wheel{--size:126px}.go.btn{min-width:100px;min-height:46px;font-size:1.15rem}}
+
+/* the Move button takes the place of the wheel's Spin button */
+#wheel{position:relative}
+.go{position:absolute;top:50%;left:50%;translate:-50% -50%;min-width:116px;min-height:58px;padding:.4rem .8rem;border-radius:99px;font:400 1.35rem var(--display);white-space:nowrap;box-shadow:0 4px 0 var(--honey-deep),0 0 0 5px var(--walnut-dark),0 8px 20px 4px rgb(10 16 14/.5);animation:pop .35s var(--bounce)}
+.go[hidden]{display:none}
+
+/* snakes: they blink now and then, and perk up when somebody lands on them */
+.face{transition:transform .35s var(--bounce)}
+.awake .face{transform:scale(var(--grow))}
+.eyes{animation:blink 5s infinite;animation-delay:var(--d);transform-origin:0 -7px}
+@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+
+.piece .ring{fill:none;stroke:#fff;stroke-width:5;opacity:0}
+.piece.active .ring{animation:ring 1.5s ease-out infinite}
+@keyframes ring{0%{opacity:1;transform:none}80%,100%{opacity:0;transform:scale(1.65)}}
+@media (prefers-reduced-motion:reduce){.piece.active .ring{animation:none;opacity:1;transform:scale(1.2)}}

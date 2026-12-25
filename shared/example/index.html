@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#24443d">
+<title>Example</title>
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="../theme.css">
+<style>
+/* Reference game for the shared toolkit. Not linked from the shelf. */
+.track{aspect-ratio:1;border-radius:var(--r-l);padding:7%;box-shadow:var(--lift),inset 0 0 0 8px var(--walnut);display:grid;grid-template:repeat(4,minmax(0,1fr))/repeat(4,minmax(0,1fr));gap:3%}
+.spot{position:relative;border-radius:var(--r-m);background:var(--maple-light);color:var(--ink-soft);display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:4px;box-shadow:inset 0 3px 0 rgb(90 50 20/.25)}
+.spot::before{content:attr(data-n);position:absolute;top:4px;left:9px;font-weight:800;font-size:.85rem}
+</style>
+</head>
+<body>
+<main class="table">
+  <div class="board"><div class="track wood" id="track"></div></div>
+  <div class="side"><div id="players"></div><div class="status" id="status" aria-live="polite"></div><div id="wheel"></div></div>
+</main>
+<script src="../core.js"></script>
+<script src="../online-config.js"></script>
+<script src="../cozy.js"></script>
+<script src="../online.js"></script>
+<script src="../wheel.js"></script>
+<script src="../match.js"></script>
+<script src="rules.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id), rules = ExampleRules;
+  const wheel = new Cozy.Wheel(); $('wheel').append(wheel.el);
+  const spots = Array.from({ length: rules.GOAL }, (_, i) => Cozy.el('div', { class: 'spot', 'data-n': i + 1 })); $('track').append(...spots);
+  const say = (text) => { $('status').textContent = text; };
+  const spin = () => ({ type: 'spin', value: Cozy.pick(wheel.values) }); // the number is drawn here and travels in the action
+  let list, tokens;
+  const place = (seat, at) => (at ? spots[at - 1].append(tokens[seat]) : tokens[seat].remove());
+
+  const match = Cozy.match({
+    id: 'example', title: 'Race to 16', rules,
+    howTo: '<p>Spin the wheel and move that many spots.</p><h3>Winning</h3><p>The first player to reach 16 wins.</p>',
+    setup: { counts: [2, 3, 4], seats: { 2: ['red', 'blue'], 3: ['red', 'yellow', 'blue'], 4: ['red', 'yellow', 'green', 'blue'] } },
+    /** Once per game, before the first draw. */
+    begin(m) { list = Cozy.playerList(m.players); $('players').replaceChildren(list.el); tokens?.forEach((t) => t.remove()); tokens = m.players.map((p) => Cozy.token(p.color)); wheel.cancel(); },
+    /** Make the screen match the state, without animation. Runs after every action, so update; don't rebuild. */
+    draw(state) { state.at.forEach((at, i) => { place(i, at); list.score(i, at); }); list.active(rules.turn(state)); },
+    /** Animate one action, on every device. */
+    async show(action, before, after, m) {
+      say(`${m.players[before.seat].name} is spinning`);
+      await wheel.spin({ result: action.value });
+      for (let i = before.at[before.seat] + 1; i <= after.at[before.seat]; i++) { place(before.seat, i); Cozy.sound('step'); await Cozy.sleep(Cozy.ms(200)); }
+    },
+    /** A person at this device decides. */
+    async ask(state, seat, { signal, match: m }) { say(`${m.players[seat].name}, spin the wheel`); await wheel.press(signal); return spin(); },
+    /** A computer decides. */
+    think: () => spin(),
+    /** Somebody else is deciding. */
+    wait(state, seat, { match: m }) { say(m.kind(seat) === 'online' ? `Waiting for ${m.players[seat].name}` : `${m.players[seat].name} is thinking`); },
+    result(state, m) { const p = m.players[state.at.indexOf(rules.GOAL)]; say(`${p.name} wins!`); return { title: `${p.name} wins!`, body: '<p>What a race.</p>', hex: Cozy.COLORS[p.color].hex }; },
+  });
+  match.boot();
+  window.match = match; // for tests
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+.farm{flex:1;min-height:0;display:flex;flex-direction:column;gap:.6rem;padding:.1rem .9rem .9rem;overflow:auto}
+.farm-say{text-align:center}.farm-say h1{font-size:clamp(1.25rem,6vmin,1.8rem)}.farm-say p{margin:.1rem 0 0;font-weight:700;font-size:.98rem}
+.farm-teams{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.farm-team{display:flex;align-items:center;gap:.5rem;padding:.3rem .5rem;min-height:56px;border:5px solid #f5801f;border-radius:16px;background:var(--paper);color:var(--ink);text-align:left;opacity:.62}
+.farm-team.t1{border-color:transparent;background:linear-gradient(var(--paper),var(--paper)) padding-box,repeating-linear-gradient(135deg,#231d1f 0 8px,#fffdf5 8px 16px) border-box}
+.farm-team.on,.farm-team.mine{opacity:1}.farm-team.on{box-shadow:0 0 0 4px var(--honey),0 6px 14px rgb(0 0 0/.35)}.farm-team.mine{grid-column:1/-1;justify-content:center}.farm-team:disabled{opacity:.35}
+.farm-team span{display:grid;line-height:1.15}.farm-team b{font:400 1.12rem/1.1 var(--display)}.farm-team small{font-weight:800;color:var(--ink-soft)}.farm-team canvas{flex:none}
+.farm-cards{flex:1;min-height:0;display:grid;grid-template:1fr 1fr/1fr 1fr;gap:.6rem}
+.farm-card{position:relative;min-height:0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;padding:.35rem .5rem .5rem;border:0;border-radius:18px;background:var(--paper-2);color:var(--ink);box-shadow:0 4px 0 rgb(0 0 0/.25);transition:transform .15s var(--bounce);overflow:hidden}
+.farm-card canvas{flex:0 1 auto;min-height:0;width:auto!important;height:min(48%,130px)!important;max-width:100%;object-fit:contain}
+.farm-card b{font:400 1.2rem/1.05 var(--display)}.farm-card small{font-weight:700;font-size:.84rem;line-height:1.15;color:var(--ink-soft)}
+.farm-card.on{background:#fffaf0;box-shadow:0 0 0 5px var(--honey),0 8px 18px rgb(0 0 0/.4);transform:scale(1.02)}
+.farm-bars{width:min(100%,150px);display:grid;gap:3px;margin-top:.25rem}.farm-bars>span{display:grid;grid-template-columns:3.7em 1fr;align-items:center;gap:.35em}.farm-bars i{font:800 .7rem/1 var(--body);text-align:right;color:var(--ink-soft)}
+.farm-bars em{height:8px;border-radius:9px;background:linear-gradient(90deg,var(--honey-deep) calc(var(--n)*20%),rgb(53 32 24/.16) 0)}
+.farm-ready{flex:none;min-height:58px;font:400 1.35rem/1 var(--display)}.farm-ready.done{background:#9ccf7c;box-shadow:0 4px 0 #57863a}.farm.waiting .farm-card:not(.on){opacity:.5}
+/* the controller: two buttons that feel different without looking */
+.big[data-button=kick],.big[data-button=tackle]{gap:.25rem}
+.big[data-button=kick]::before,.big[data-button=tackle]::before{content:"";width:min(34%,86px);aspect-ratio:1;background:center/contain no-repeat;pointer-events:none}
+.big[data-button=kick]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath d='M30 13q-2-8 5-10' fill='none' stroke='%23566b22' stroke-width='6' stroke-linecap='round'/%3E%3Cellipse cx='30' cy='34' rx='26' ry='21' fill='%23f1801d' stroke='%23352018' stroke-width='3.4'/%3E%3Cpath d='M30 13v42M19 15q-10 19 0 38M41 15q10 19 0 38' fill='none' stroke='%23a84a0c' stroke-width='3'/%3E%3C/svg%3E")}
+.big[data-button=tackle]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath d='M31 3l6 14 14-6-5 14 12 7-13 5 3 14-13-6-7 12-5-13-14 4 5-13L2 28l14-5-4-14 14 6z' fill='%23fff1d6' stroke='%23352018' stroke-width='3.4' stroke-linejoin='round'/%3E%3C/svg%3E")}
+@media (max-height:700px) and (orientation:portrait){.farm{gap:.45rem}.farm-card small{display:none}.farm-team{min-height:50px}.farm-ready{min-height:52px}}
+@media (orientation:landscape){
+  .farm{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) minmax(180px,27%);gap:.5rem .9rem;overflow:hidden;padding-top:6px}
+  .farm-cards{grid-area:1/1/-1/2;grid-template:1fr/repeat(4,1fr)}.farm-say{grid-area:1/2}.farm-teams{grid-area:2/2;grid-template-columns:1fr;align-content:center}.farm-ready{grid-area:3/2}.farm-card small{font-size:.78rem}.farm-bars>span{grid-template-columns:1fr;gap:1px}.farm-bars i{text-align:left;font-size:.64rem}
+  .big[data-button=kick],.big[data-button=tackle]{flex-direction:row;gap:.8rem}.big[data-button=kick]::before,.big[data-button=tackle]::before{width:min(24%,64px)}
+}

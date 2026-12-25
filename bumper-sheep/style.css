@@ -1,0 +1,35 @@
+/* What lies over the island: names with points at the top, messages, the scoreboard. --k is how large one unit of the scene is, so everything grows with the TV. */
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.over{position:absolute;inset:0;pointer-events:none;color:var(--ink);font-size:calc(var(--k,1)*20px);font-weight:800;line-height:1.15}
+.over b,.over h2{font-weight:400}
+
+.hud{position:absolute;top:.6em;left:.8em;right:.8em;display:flex;align-items:center;justify-content:center;gap:.5em}
+.hud .round{flex:none;padding:.32em .8em;border-radius:99px;background:rgb(53 32 24/.82);color:var(--on-room);font:400 1.05em/1.3 var(--display);white-space:nowrap}
+.hud .chip{position:relative;flex:none;display:flex;align-items:center;gap:.4em;height:2.3em;padding:0 .75em 0 .22em;border-radius:99px;background:var(--paper);box-shadow:0 .14em 0 rgb(40 21 13/.35);transition:background .3s}
+.hud .token{width:1.85em;height:1.85em}.hud .token svg{width:1.15em;height:1.15em}
+.hud .name{max-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hud b{font:400 1.35em/1 var(--display);font-variant-numeric:tabular-nums}
+.hud[data-n="7"] .name{max-width:4.8em}.hud[data-n="8"] .name{max-width:3.5em}
+.hud .stars{position:absolute;right:.7em;top:2.35em;padding:.08em .5em;border-radius:99px;background:rgb(53 32 24/.82);color:#ffd766;font-size:.82em;white-space:nowrap}.hud .stars:empty{display:none}
+.hud .out{background:rgb(255 241 214/.62);box-shadow:none}.hud .out .token{filter:saturate(.6)}.hud .out .name,.hud .out b{opacity:.65}
+.hud .pop{animation:chip .5s var(--bounce)}@keyframes chip{40%{transform:scale(1.1)}}
+
+.say-now{position:absolute;left:50%;bottom:.45em;translate:-50% 0;display:grid;gap:.22em;justify-items:center;padding:.3em 1.2em .42em;border-radius:1em;background:#e8642f;color:#fff8e8;box-shadow:0 .2em 0 #a23c17,0 .6em 1.2em rgb(40 20 10/.3);font:400 1.5em/1.15 var(--display);white-space:nowrap;animation:up .35s var(--bounce)}
+.say-now i{display:block;width:100%;height:.26em;border-radius:9px;background:rgb(80 20 0/.35);overflow:hidden}.say-now i::after{content:"";display:block;height:100%;border-radius:9px;background:#ffe9b8;transform-origin:0 50%;transform:scaleX(var(--left,1))}
+@keyframes up{from{transform:translateY(120%);opacity:0}}
+
+.title-card{position:absolute;left:50%;bottom:.7em;translate:-50% 0;text-align:center;padding:.45em 1.8em .6em;border-radius:1.3em;background:var(--paper);box-shadow:0 .25em 0 rgb(40 21 13/.4),0 1em 2em rgb(20 20 20/.25);white-space:nowrap;animation:up .5s var(--bounce)}
+.title-card small{display:block;font-size:.95em;color:var(--ink-soft)}.title-card h2{font:400 2.4em/1.1 var(--display)}.title-card p{margin:.15em 0 0;font-size:1.2em}
+.title-card .who{display:flex;align-items:center;justify-content:center;gap:.35em}.title-card .token{width:1.25em;height:1.25em}.title-card .token svg{width:.8em;height:.8em}
+
+.scores{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:.9em;background:rgb(30 24 34/.5);animation:fade .35s}
+@keyframes fade{from{opacity:0}}
+.scores h2{color:var(--paper);font:400 2.6em/1.1 var(--display);text-shadow:0 .06em 0 rgb(30 15 10/.6)}
+.scores ol{list-style:none;margin:0;padding:0;position:relative;width:37em;height:calc(var(--n)*3.5em)}
+.scores li{position:absolute;left:0;right:0;top:0;height:3em;display:flex;align-items:center;gap:.7em;padding:0 1.1em 0 .5em;border-radius:1em;background:var(--paper);box-shadow:0 .18em 0 rgb(40 21 13/.4);transform:translateY(calc(var(--i)*3.5em));transition:transform .7s var(--ease),background .4s}
+.scores li.lead{background:#ffe3a1}
+.scores .token{width:2.2em;height:2.2em}.scores .token svg{width:1.35em;height:1.35em}
+.scores .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1.3em}
+.scores .got{display:flex;gap:.4em;font-size:.95em}.scores .got span{padding:.25em .7em;border-radius:99px;background:rgb(63 143 79/.2);color:#255c31;white-space:nowrap;animation:chip .5s var(--bounce) both}
+.scores b{min-width:1.5em;text-align:right;font:400 1.9em/1 var(--display);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.over *{animation:none!important}}

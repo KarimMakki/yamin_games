@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#24443d">
+<title>Phone Playground</title>
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="../party.css">
+<style>
+/* Reference for phone games, and the page to try your phones on. Linked from the bottom of the shelf. */
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.show{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5vh;padding:2vh 3vw;text-align:center}
+.show h2{font-size:clamp(1.6rem,5.4vh,4rem)}.show p{margin:0;font-size:clamp(1.1rem,3.4vh,2.4rem);font-weight:700;max-width:34em}
+.seats{display:flex;flex-wrap:wrap;justify-content:center;gap:1.6vh 1.6vw}
+.seat-card{display:grid;justify-items:center;gap:1vh;min-width:9vw;font-weight:800;font-size:clamp(1rem,2.6vh,1.8rem)}
+.play-card{width:13vh;height:18vh;border-radius:1.6vh;display:grid;place-items:center;font:400 8vh/1 var(--display);background:var(--walnut);color:transparent;box-shadow:0 0 0 .5vh #fffaf0,var(--lift);transition:transform .4s var(--bounce),background .2s;opacity:.35}
+.play-card.in{opacity:1;transform:translateY(-1vh)}.play-card.up{background:var(--c);color:#fff}.play-card.best{transform:translateY(-3vh) scale(1.1);box-shadow:0 0 0 .7vh var(--honey),var(--lift)}
+.art{width:22vh;height:22vh;border-radius:1.6vh;background:#fff8ea;box-shadow:var(--lift)}
+</style>
+</head>
+<body>
+<main class="stage" id="stage"></main>
+<script src="../core.js"></script>
+<script src="../cozy.js"></script>
+<script src="../link.js"></script>
+<script src="../qr.js"></script>
+<script src="../phones.js"></script>
+<script src="../party.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
