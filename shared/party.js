@@ -7,12 +7,17 @@
   const btn = (label, onclick, primary) => el('button', { type: 'button', class: 'btn' + (primary ? ' primary' : ''), onclick: () => { Cozy.sound('tap'); onclick(); } }, label);
   const PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>', FULL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 
+  const SWITCH = [{ value: false, label: 'Off' }, { value: true, label: 'On' }];
+  /** Modifications: choices that change the rules. Without choices it is a switch, off by default. when(mods) says whether it has any effect at the moment. */
+  const modsOf = (game) => (game.mods || []).map((m) => ({ ...m, choices: m.choices || SWITCH, value: m.value ?? false, onOff: !m.choices }));
+
   class Party {
     constructor(game) {
       this.game = game; this.min = game.min || 2; this.max = Math.min(8, game.max || 8); this.key = game.id + ':party';
       const saved = Cozy.store.get(this.key, {}); this.options = {}; this.bots = game.computers ? Math.max(0, Math.min(7, saved.bots | 0)) : 0;
       for (const o of game.options || []) this.options[o.id] = o.choices.some((c) => c.value === saved.options?.[o.id]) ? saved.options[o.id] : o.value;
-      Object.assign(this, { phase: 'boot', players: [], round: 0, wins: new Map(), played: new Map(), paused: null, counting: 0, countNo: 0, clock: 0, since: 0, waits: new Set(), asks: new Set(), seen: new Set(), signal: null });
+      this.modList = modsOf(game); this.mods = {}; for (const m of this.modList) this.mods[m.id] = m.choices.some((c) => c.value === saved.mods?.[m.id]) ? saved.mods[m.id] : m.value;
+      Object.assign(this, { page: '', phase: 'boot', players: [], round: 0, wins: new Map(), played: new Map(), paused: null, counting: 0, countNo: 0, clock: 0, since: 0, waits: new Set(), asks: new Set(), seen: new Set(), signal: null });
     }
 
     /** Live games count down, pause for a lost phone and stop when nobody looks. */
@@ -59,19 +64,32 @@
     showCode() { if (this.phase === 'play' && !this.paused) this.pause('menu'); Cozy.dialog({ title: 'Join with a phone', body: this.joinCard(), actions: [{ label: 'Done', value: null, primary: true }] }); }
 
     /* ----- lobby ----- */
-    lobby() { this.phase = 'lobby'; this.phones.menu = {}; this.sync(); return new Promise((r) => (this.begin = r)); }
+    lobby() { this.phase = 'lobby'; this.page = ''; this.phones.menu = {}; this.sync(); return new Promise((r) => (this.begin = r)); }
     get online() { return this.phones.people.filter((p) => p.online); }
     get extra() { return this.game.computers ? Math.min(this.bots, Math.max(0, this.max - this.online.length)) : 0; }
     get enough() { return this.online.length > 0 && Math.min(this.online.length, this.max) + this.extra >= this.min; }
     get need() { const n = this.min - this.online.length - this.extra; return !this.online.length ? 'Join with a phone to play' : n > 0 ? `${n} more ${n > 1 ? 'players' : 'player'} needed` : ''; }
-    save() { Cozy.store.set(this.key, { options: this.options, bots: this.bots }); }
+    save() { Cozy.store.set(this.key, { options: this.options, bots: this.bots, ...(this.modList.length ? { mods: this.mods } : {}) }); }
     setOption(id, value) { this.options[id] = value; this.save(); this.sync(); }
     setBots(n) { this.bots = Math.max(0, Math.min(this.max - 1, n)); this.save(); this.sync(); }
+    /** What is different from the normal game: [{ id, label, text }]. Settings that do nothing right now are left out. */
+    get changes() { return this.modList.filter((m) => this.mods[m.id] !== m.value && (!m.when || m.when(this.mods))).map((m) => ({ id: m.id, label: m.label, text: m.onOff && !m.value ? m.label : `${m.label}: ${m.choices.find((c) => c.value === this.mods[m.id]).label.toLowerCase()}` })); }
+    get changesNote() { const n = this.changes.length; return n ? `${n} ${n > 1 ? 'changes' : 'change'}` : 'Normal'; }
+    setMod(id, value) { this.mods[id] = value; this.save(); this.sync(); }
+    /** All back to normal, then what a ready-made mix changes. */
+    mix(set = {}) { for (const m of this.modList) this.mods[m.id] = set[m.id] ?? m.value; this.save(); this.sync(); }
+    surprise() {
+      const set = {}, deal = (list, n) => { for (const m of Cozy.shuffle(list, Math.random).slice(0, n)) set[m.id] = Cozy.pick(m.choices.filter((c) => c.value !== m.value)).value; };
+      deal(this.modList.filter((m) => !m.extra && !m.when), 1); deal(this.modList.filter((m) => m.extra), 3); this.mix(set);
+    }
     /** Buttons on the TV and on the leader's phone do the same things. */
     command(id) {
       if (this.phase === 'lobby') {
-        if (id === 'start' && this.enough) { const go = this.begin; this.begin = null; go?.(); }
+        if (id === 'start' && this.enough && !this.page) { const go = this.begin; this.begin = null; go?.(); }
         if (id === 'more') this.setBots(this.extra + 1); if (id === 'fewer') this.setBots(this.extra - 1);
+        const show = { mods: 'mods', 'mods-settings': 'settings', 'mods-extras': 'extras', 'mods-back': 'mods', 'mods-done': '' }[id]; if (show !== undefined && this.modList.length) { this.page = show; this.sync(); }
+        if (id === 'mods-reset') this.mix(); if (id === 'mods-surprise') this.surprise(); const mix = (this.game.mixes || []).find((x) => 'mix-' + x.id === id); if (mix) this.mix(mix.set);
+        const m = this.modList.find((x) => 'mod-' + x.id === id); if (m) this.setMod(m.id, m.choices[(m.choices.findIndex((c) => c.value === this.mods[m.id]) + 1) % m.choices.length].value);
         const o = (this.game.options || []).find((x) => 'opt-' + x.id === id); if (o) this.setOption(o.id, o.choices[(o.choices.findIndex((c) => c.value === this.options[o.id]) + 1) % o.choices.length].value);
       }
       if (this.phase === 'play' && this.paused) { if (id === 'resume') this.resume(); if (id === 'without') this.without(); if (id === 'end') this.end(); }
@@ -91,29 +109,52 @@
       this.overlay('lobby', this.joinCard(), el('div', { class: 'who-plays' }, game.tagline ? el('p', { class: 'tagline' }, game.tagline) : null, el('ul', { class: 'slots', 'data-n': slots.length }, slots),
         this.online.length > this.max ? el('p', { class: 'warn' }, `Up to ${this.max} play at once. Everybody gets a turn.`) : null,
         el('div', { class: 'dials' }, game.computers ? el('div', { class: 'dial' }, el('span', {}, 'Computers'), el('div', { class: 'step' }, fewer, el('b', {}, String(extra)), more)) : null,
-          (game.options || []).map((o) => el('div', { class: 'dial' }, el('span', {}, o.label), Cozy.seg(o.choices, this.options[o.id], (v) => this.setOption(o.id, v), o.label)))),
+          (game.options || []).map((o) => el('div', { class: 'dial' }, el('span', {}, o.label), Cozy.seg(o.choices, this.options[o.id], (v) => this.setOption(o.id, v), o.label))),
+          this.modList.length ? el('div', { class: 'dial' }, el('span', {}, 'Modifications'), this.twin('mods', this.changesNote + ' ›', this.changes.length ? 'changed' : '')) : null),
         start, el('p', { class: 'quiet' }, quiet ? 'Click anywhere once to turn on the sound.' : this.enough && leader ? `${leader.name} can also start from their phone.` : ' ')));
       if (focus) this.cloth.querySelector(`[data-do="${focus}"]`)?.focus();
+    }
+    /** A button that does what its twin on the leader's phone does. */
+    twin(id, label, cls = '', primary = false, as = id) { const b = btn(label, () => this.command(id), primary); b.dataset.do = as; if (cls) b.classList.add(cls); return b; }
+    drawMods() {
+      const { game, mods } = this, focus = this.cloth.contains(document.activeElement) ? document.activeElement.dataset.do : null, scroll = this.shown === 'mods' ? this.cloth.scrollTop : 0, idle = (m) => !!m.when && !m.when(mods), look = (m) => (mods[m.id] !== m.value && !idle(m) ? ' changed' : '') + (idle(m) ? ' idle' : '');
+      const settings = this.modList.filter((m) => !m.extra), extras = this.modList.filter((m) => m.extra), exactly = (set = {}) => this.modList.every((m) => mods[m.id] === (set[m.id] ?? m.value)), text = (m) => [el('b', {}, m.label), el('small', {}, m.note || '')];
+      const dial = (m) => { const seg = Cozy.seg(m.choices, mods[m.id], (v) => this.setMod(m.id, v), m.label); seg.querySelectorAll('input').forEach((n, i) => (n.dataset.do = `${m.id}-${i}`)); return el('div', { class: 'mod' + look(m) }, el('div', {}, text(m)), seg); };
+      const toggle = (m) => el('button', { type: 'button', class: 'mod extra' + look(m), role: 'switch', 'aria-checked': String(!!mods[m.id]), 'data-do': 'x-' + m.id, onclick: () => { Cozy.sound(mods[m.id] ? 'tap' : 'good'); this.setMod(m.id, !mods[m.id]); } }, el('span', {}, text(m)), el('i', { 'aria-hidden': 'true' }));
+      const mixBtn = (id, label, note, on, as) => { const b = this.twin(id, label, on ? 'on' : '', false, as); b.title = note || ''; b.setAttribute('aria-pressed', String(on)); return b; }, reset = this.twin('mods-reset', 'Reset to default'); reset.disabled = exactly();
+      this.overlay('mods', el('header', {}, el('h2', {}, 'Modifications'), el('div', { class: 'mixes' }, mixBtn('mods-reset', 'Normal', 'The game as it was made', exactly(), 'mix-normal'), (game.mixes || []).map((x) => mixBtn('mix-' + x.id, x.label, x.note, exactly(x.set))), mixBtn('mods-surprise', 'Surprise me', 'A few changes, picked at random', false))),
+        el('div', { class: 'mod-lists' }, settings.length ? el('section', {}, el('h3', {}, 'Settings'), settings.map(dial)) : null, extras.length ? el('section', { class: 'extras' }, el('h3', {}, 'Extras'), el('div', {}, extras.map(toggle))) : null),
+        el('footer', {}, reset, el('span', {}, this.changes.length ? this.changesNote : 'Everything is normal'), this.twin('mods-done', 'Done', '', true)));
+      this.cloth.scrollTop = scroll; if (focus) this.cloth.querySelector(`[data-do="${focus}"]`)?.focus();
     }
 
     /* ----- what everybody sees between and around the game ----- */
     sync() {
       const { phones, phase } = this; if (!phones?.code) return;
       if (this.offline) { if (phase !== 'play') this.overlay('note', ...this.lostNote()); }
-      else if (phase === 'lobby') this.drawLobby(); else if (phase === 'results' && this.shown !== 'results' && this.resultParts) this.overlay('results', ...this.resultParts);
-      this.chip.hidden = phase === 'lobby' || phase === 'boot'; this.chip.textContent = 'Join: ' + phones.code; this.pauseBtn.hidden = phase !== 'play';
+      else if (phase === 'lobby') { if (this.page) this.drawMods(); else this.drawLobby(); } else if (phase === 'results' && this.shown !== 'results' && this.resultParts) this.overlay('results', ...this.resultParts);
+      this.chip.hidden = (phase === 'lobby' && !this.page) || phase === 'boot'; this.chip.textContent = 'Join: ' + phones.code; this.pauseBtn.hidden = phase !== 'play';
       document.body.classList.toggle('in-play', phase === 'play' && !this.paused);
       if (this.paused) this.drawPause();
       for (const p of phones.people) phones.cover(p, this.coverFor(p));
     }
     get offline() { return !this.phones.open && (this.moved || (this.lostAt > 0 && performance.now() - this.lostAt > 1200)); }
     lostNote() { return this.moved ? [el('h2', {}, 'Your phones moved to another window'), btn('Bring them back here', () => this.reclaim(), true)] : [el('h2', {}, 'Reconnecting to the phones'), el('p', {}, 'This continues by itself. If it doesn’t, check that the “Play with family” window is still open.')]; }
+    /** The modifications in the leader's hand, in small bites. */
+    modsCover() {
+      const { page, modList, mods } = this, one = (m) => ({ id: 'mod-' + m.id, label: m.label, note: m.when && !m.when(mods) ? 'No effect now' : m.choices.find((c) => c.value === mods[m.id]).label });
+      if (page !== 'mods') return { title: page === 'extras' ? 'Extras' : 'Settings', text: 'The big screen explains each one.', buttons: [{ id: 'mods-back', label: 'Back', primary: true }, ...modList.filter((m) => !!m.extra === (page === 'extras')).map(one)] };
+      const part = (id, label, extra) => { const list = modList.filter((m) => !!m.extra === extra), n = this.changes.filter((c) => list.some((m) => m.id === c.id)).length; return list.length ? [{ id, label, note: n ? `${n} changed` : 'Normal' }] : []; };
+      return { title: 'Modifications', text: this.changes.length ? `${and(this.changes.map((c) => c.text))}.` : 'Everything is normal.', buttons: [{ id: 'mods-done', label: 'Done', primary: true }, ...part('mods-settings', 'Settings', false), ...part('mods-extras', 'Extras', true),
+        ...(this.game.mixes || []).map((x) => ({ id: 'mix-' + x.id, label: x.label, note: 'Mix' })), { id: 'mods-surprise', label: 'Surprise me', note: 'Mix' }, { id: 'mods-reset', label: 'Reset to default', off: modList.every((m) => mods[m.id] === m.value) }] };
+    }
     coverFor(p) {
       const { phones, game } = this, { leader } = phones, boss = p === leader, player = this.players.find((x) => x.id === p.id);
       if (this.phase === 'lobby') {
-        const text = [game.hint, boss ? (this.enough ? 'Start when everybody is here.' : `${this.need}.`) : `${leader?.name || 'Somebody'} starts the game.`].filter(Boolean).join('\n');
+        if (boss && this.page) return this.modsCover();
+        const text = [game.hint, this.changes.length ? `Changed today: ${and(this.changes.map((c) => c.text))}.` : '', boss ? (this.enough ? 'Start when everybody is here.' : `${this.need}.`) : `${leader?.name || 'Somebody'} starts the game.`].filter(Boolean).join('\n');
         return { title: `You’re in, ${p.name}!`, text, buttons: boss ? [{ id: 'start', label: 'Start', primary: true, off: !this.enough }, ...(game.computers ? [{ id: 'more', label: 'Add a computer', note: `${this.extra} now`, off: this.online.length + this.extra >= this.max }, ...(this.extra ? [{ id: 'fewer', label: 'Remove a computer' }] : [])] : []),
-          ...(game.options || []).map((o) => ({ id: 'opt-' + o.id, label: o.label, note: o.choices.find((c) => c.value === this.options[o.id]).label }))] : [] };
+          ...(game.options || []).map((o) => ({ id: 'opt-' + o.id, label: o.label, note: o.choices.find((c) => c.value === this.options[o.id]).label })), ...(this.modList.length ? [{ id: 'mods', label: 'Modifications', note: this.changesNote }] : [])] : [] };
       }
       if (this.phase === 'play') {
         if (!player) return { title: 'You’re in!', text: 'This game has already started. You play in the next one.' };
@@ -140,7 +181,7 @@
       const stop = (this.stop = new AbortController()); this.signal = stop.signal; this.round++; this.phase = 'play'; this.paused = null; this.counting = 0; this.clock = 0; this.since = performance.now(); this.places = null;
       phones.menu = { pause: true }; phones.clear(); this.players.forEach((p) => p.pad.reset()); this.overlay(''); this.sync(); phones.refresh();
       let result = null;
-      try { result = (await game.play({ players: this.players, options: { ...this.options }, round: this.round, party: this, stage: this.stage, signal: stop.signal })) || {}; }
+      try { result = (await game.play({ players: this.players, options: { ...this.options, ...(this.modList.length ? { mods: { ...this.mods } } : {}) }, round: this.round, party: this, stage: this.stage, signal: stop.signal })) || {}; }
       catch (e) { if (!stop.signal.aborted) { console.error(e); Cozy.toast('Something went wrong, back to the lobby', 4000); } result = null; }
       if (stop.signal.aborted) result = null; // whatever the game still said after being ended
       stop.abort(new DOMException('The game is over', 'AbortError')); this.countNo++; this.counting = 0; this.count.hidden = true; this.paused = null; this.thaw();
@@ -268,6 +309,6 @@
       return new Map(players.map((p) => [p, got.get(p)]));
     }
   }
-  /** Cozy.party({ id, title, howTo, tagline, hint, mode: 'live' | 'turns', min, max, computers, options, custom, play }) */
+  /** Cozy.party({ id, title, howTo, tagline, hint, mode: 'live' | 'turns', min, max, computers, options, mods, mixes, custom, play }) */
   Cozy.party = (game) => { const p = new Party(game); p.boot().catch((e) => { console.error(e); Cozy.toast('Something went wrong. Reload the page.', 6000); }); return p; };
 })();

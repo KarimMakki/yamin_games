@@ -9,8 +9,11 @@
     wind: 580, reach: 262, gust: 760, gustReach: 350, recharge: 2.6, tap: 0.24, // a press shorter than this is a gust
     tumble: 0.95, safe: 5, hat: 2.6, gravity: 420, full: 0.4, spare: 40, fine: 0.85, last: 20, huge: 780, cup: 0.34, mighty: 2.2, brew: 8, // cocoa: how far the enormous puff reaches, how often there is a fresh cup
   };
+  const api = {}; // filled at the end; extras.js adds api.extras
   /** Leaves in each garden at the start, and how many more fall in two minutes. */
   const START = [0, 0, 92, 76, 64, 55, 48, 42, 38], FALL = [0, 0, 104, 88, 76, 66, 58, 52, 46];
+  /** Modifications, as they are in a normal game. Everything that isn't normal lives in extras.js, so a normal round never runs any of it. */
+  const NORMALLY = { cocoa: 'normal', power: 'huge', who: 'visitors', leaves: 'normal', gold: 'rare', net: true, coffee: false, cookie: false, punch: false, mystery: false, fan: false, boom: false, tornado: false, truck: false, squirrel: false, reverse: false, backfire: false };
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), turnTo = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
 
   /* ---------- places: what lies where ---------- */
@@ -48,10 +51,11 @@
   /**
    * One round. people: [{ garden, power }]. The same leaves lie and fall in every garden.
    */
-  const create = ({ people, gardens, place = 'village', seconds = 120, surprises = true, random = Math.random, start, fall, net = true }) => {
-    const N = gardens, crowd = people.length, share = crowd > 1 ? (START[crowd] * crowd) / N : START[2], more = crowd > 1 ? (FALL[crowd] * crowd) / N : FALL[2], total = Math.round((start ?? share)), later = Math.round(Math.min((fall ?? more) * (seconds / 120), (MAX - 30) / N - total));
+  const create = ({ people, gardens, place = 'village', seconds = 120, surprises = true, random = Math.random, start, fall, net = true, mods }) => {
+    const m = { ...NORMALLY, ...mods }, much = { few: 0.6, normal: 1, storm: 1.6 }[m.leaves], room = MAX - (m.boom ? 150 : 30);
+    const N = gardens, crowd = people.length, share = crowd > 1 ? (START[crowd] * crowd) / N : START[2], more = crowd > 1 ? (FALL[crowd] * crowd) / N : FALL[2], total = Math.round((start ?? share) * much), later = Math.round(Math.min((fall ?? more) * much * (seconds / 120), room / N - total));
     const w = {
-      N, place: PLACES[place], id: place, ...plan(place, N), seconds, left: seconds, t: 0, over: false, last: false, random, surprises, netOn: net,
+      N, place: PLACES[place], id: place, ...plan(place, N), seconds, left: seconds, t: 0, over: false, last: false, random, surprises, netOn: net && m.net && !m.reverse, mods: m, reverse: m.reverse,
       n: 0, x: new Float32Array(MAX), y: new Float32Array(MAX), z: new Float32Array(MAX), vx: new Float32Array(MAX), vy: new Float32Array(MAX), vz: new Float32Array(MAX), wx: new Float32Array(MAX), wy: new Float32Array(MAX), rot: new Float32Array(MAX), spin: new Float32Array(MAX), flip: new Float32Array(MAX), rank: new Float32Array(MAX), mass: new Float32Array(MAX), age: new Float32Array(MAX), high: new Float32Array(MAX),
       kind: new Uint8Array(MAX), look: new Uint8Array(MAX), own: new Uint8Array(MAX), awake: new Uint8Array(MAX), calm: new Float32Array(MAX), by: new Int8Array(MAX).fill(-1), hit: new Uint16Array(MAX), puffs: 0,
       count: new Int32Array(N), net: new Float32Array(N), cell: new Uint16Array(GW * GH), dens: new Float32Array(GW * GH), at: new Int32Array(GW * GH + 1), order: new Int32Array(MAX), slot: new Int32Array(MAX), mx: new Float32Array(GW * GH), my: new Float32Array(GW * GH), stir: 0,
@@ -66,11 +70,13 @@
     // from now on one leaf for everybody at a time; the last ones are down before the end
     for (let i = 0; i < later; i++) w.falls.push({ t: 1.5 + ((i + random() * 0.7) / later) * (seconds - 9), u: 0.08 + random() * 0.84, f: 0.24 + 0.72 * Math.sqrt(random()), kind: i % 11 === 6 ? WET : NORMAL }); w.falls.sort((a, b) => a.t - b.t);
     if (seconds > 80) w.gold = [seconds * (0.3 + random() * 0.12), seconds * (0.62 + random() * 0.12)]; else w.gold = [seconds * 0.45];
+    if (m.gold === 'none') w.gold = []; if (m.gold === 'many') w.gold = Array.from({ length: Math.round(seconds / 20) }, (_, i) => 8 + i * 17 + random() * 6).filter((t) => t < seconds - 8);
     if (surprises) { const kinds = ['wind', 'dog', 'washing', 'hedgehog']; for (let i = kinds.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [kinds[i], kinds[j]] = [kinds[j], kinds[i]]; } const many = Math.max(1, Math.round((seconds - 30) / 30)); for (let i = 0; i < many; i++) w.agenda.push({ t: 13 + ((seconds - 48) * (i + random() * 0.35)) / many, kind: kinds[i % 4] }); }
     const seat = new Array(N).fill(0), crew = Array.from({ length: N }, (_, g) => people.filter((p) => p.garden === g).length);
     people.forEach((p, i) => { const k = ++seat[p.garden], s = edge((4 * (p.garden + k / (crew[p.garden] + 1))) / N, 0.42 + (k % 2 ? 0 : 0.24)), a = Math.atan2(CY - s.y, CX - s.x); w.people.push({ i, in: p.garden, down: false, cloth: '', garden: p.garden, power: p.power || 1, cocoa: false, x: s.x, y: s.y, vx: 0, vy: 0, ex: 0, ey: 0, face: a, aim: a, on: false, held: 0, ready: 1, tumble: 0, safe: 0, hat: 0, sheet: 0, hop: 0, wind: 0, windA: 0, duel: -1, last: false, stats: { sent: 0, hats: 0, knocked: 0, gusts: 0, best: 0, away: 0, walked: 0, gold: 0, pricked: 0, blown: 0, wet: 0, duels: 0, cocoa: 0 } }); freeSpot(w, w.people[i]); });
     // cocoa on a stool in every garden, for visitors only
-    const cups = Math.max(1, Math.round(crowd / N / 2)); w.mugs = []; for (let c = 0; c < cups; c++) for (let g = 0; g < N; g++) { const s = edge((4 * (g + (c + 1) / (cups + 1))) / N, T.cup); w.mugs.push({ garden: g, x: s.x, y: s.y, on: false }); } w.brew = T.brew - 7;
+    const cups = Math.max(1, Math.round(crowd / N / 2)) + (m.cocoa === 'lots' ? 1 : 0); w.mugs = []; for (let c = 0; c < cups; c++) for (let g = 0; g < N; g++) { const s = edge((4 * (g + (c + 1) / (cups + 1))) / N, T.cup); w.mugs.push({ garden: g, x: s.x, y: s.y, on: false }); } w.brew = T.brew - 7;
+    api.extras.create(w);
     grid(w); tally(w); w.events.length = 0; return w;
   };
   const freeSpot = (w, p) => { for (const q of w.things) { const d = Math.hypot(p.x - q.x, p.y - q.y), m = q.r + T.body + 6; if (d < m) { const a = d ? Math.atan2(p.y - q.y, p.x - q.x) : 0; p.x = q.x + Math.cos(a) * m; p.y = q.y + Math.sin(a) * m; } } };
@@ -137,7 +143,7 @@
     w.stir = stir;
   };
   const ownerFast = (x, y, N) => { const g = Math.floor((round(x, y) * N) / 4); return g >= N ? N - 1 : g; };
-  const crossed = (w, i, from, to) => { const p = w.people[w.by[i]]; if (p) { if (to !== p.garden) { p.stats.sent += WORTH[w.kind[i]]; if (w.kind[i] === WET) p.stats.wet++; } if (from === p.garden && w.kind[i] === GOLD) p.stats.gold++; } if (w.kind[i] === GOLD) w.events.push({ type: 'goldOver', from, to, by: w.by[i], x: w.x[i], y: w.y[i] }); };
+  const crossed = (w, i, from, to) => { const p = w.people[w.by[i]]; if (p) { if (to !== p.garden) { p.stats.sent += WORTH[w.kind[i]]; if (w.kind[i] === WET) p.stats.wet++; } if (from === p.garden && w.kind[i] === GOLD) p.stats.gold++; if (to === p.garden) p.stats.home = (p.stats.home || 0) + WORTH[w.kind[i]]; } if (w.kind[i] === GOLD) w.events.push({ type: 'goldOver', from, to, by: w.by[i], x: w.x[i], y: w.y[i] }); };
   /** The only number that counts. Every leaf there is belongs to exactly one garden. */
   const tally = (w) => { const { count, own, kind, n, N } = w; count.fill(0); for (let i = 0; i < n; i++) count[own[i]] += WORTH[kind[i]]; let sum = 0; for (let g = 0; g < N; g++) sum += count[g]; w.total = sum; w.fair = sum / N; };
   const wake = (w, i) => { w.awake[i] = 1; w.calm[i] = 0; };
@@ -150,29 +156,32 @@
     const { x, y, z, wx, wy, by, awake } = w, c = Math.cos(p.aim), s = Math.sin(p.aim), ox = p.x + c * 24, oy = p.y + s * 24, R = reachOf(p), U = T.wind * strength(p) * Math.min(1, 0.45 + p.held * 5), side = 100, ex = ox + c * R, ey = oy + s * R; let moved = 0;
     near(w, Math.min(ox - Math.abs(s) * 30, ex - Math.abs(s) * side) - 14, Math.min(oy - Math.abs(c) * 30, ey - Math.abs(c) * side) - 14, Math.max(ox + Math.abs(s) * 30, ex + Math.abs(s) * side) + 14, Math.max(oy + Math.abs(c) * 30, ey + Math.abs(c) * side) + 14, (i) => {
       const dx = x[i] - ox, dy = y[i] - oy, along = dx * c + dy * s; if (along < -14 || along > R) return; const lat = -dx * s + dy * c, a = along > 0 ? along : 0, wide = 25 + a * 0.25, k = lat / wide; if (k > 2 || k < -2) return;
-      const u = U * Math.pow(1 - a / R, 0.55) * Math.exp(-k * k) * (z[i] > 90 ? Math.max(0, 1.75 - z[i] / 120) : 1); if (u < 24) return; const pull = -k * 0.2 * u; // the stream draws leaves in, so they gather
-      wx[i] += c * u - s * pull; wy[i] += s * u + c * pull; by[i] = p.i; if (u > 90) moved++; if (!awake[i] && u > 60 * Math.sqrt(w.mass[i])) wake(w, i);
+      const u = U * Math.pow(1 - a / R, 0.55) * Math.exp(-k * k) * (z[i] > 90 ? Math.max(0, 1.75 - z[i] / 120) : 1); if (u < 24) return; const pull = -k * 0.2 * u, way = p.dizzy > 0 ? -0.8 : 1; // the stream draws leaves in, so they gather
+      wx[i] += c * u * way - s * pull; wy[i] += s * u * way + c * pull; by[i] = p.i; if (u > 90) moved++; if (!awake[i] && u > 60 * Math.sqrt(w.mass[i])) wake(w, i);
     });
     p.stats.blown += moved * dt;
   };
+  /** What a cup of cocoa does: reach, strength and width of the puff. */
+  const CUP = { small: { reach: 540, mighty: 1.55, wide: 1.6 }, huge: { reach: T.huge, mighty: T.mighty, wide: 2.3 }, mad: { reach: 1080, mighty: 3, wide: 3 } };
   /** One big push that travels outward and lifts whatever it meets. */
-  const gust = (w, p) => { const huge = p.cocoa; p.cocoa = false; p.ready = 0; p.stats.gusts++; const g = { huge, wide: huge ? 2.3 : 1, i: p.i, x: p.x + Math.cos(p.aim) * 18, y: p.y + Math.sin(p.aim) * 18, aim: p.aim, r: -20, R: (huge ? T.huge : T.gustReach) * p.power ** 0.35, G: T.gust * strength(p) * (huge ? T.mighty : 1), t: 0, n: 0, hit: 0, id: ++w.puffs }; w.gusts.push(g); w.events.push({ type: 'gust', i: p.i, x: g.x, y: g.y, aim: g.aim, power: p.power, huge }); };
+  const gust = (w, p) => { const huge = p.cocoa, cup = CUP[w.mods.power], back = p.dizzy > 0; p.cocoa = false; if (w.mods.backfire) { p.ex -= Math.cos(p.aim) * (huge ? 1150 : 620); p.ey -= Math.sin(p.aim) * (huge ? 1150 : 620); } p.ready = 0; p.stats.gusts++; const g = { huge, back, wide: huge ? cup.wide : 1, i: p.i, x: p.x + Math.cos(p.aim) * 18, y: p.y + Math.sin(p.aim) * 18, aim: p.aim, r: -20, R: (huge ? cup.reach : T.gustReach) * p.power ** 0.35, G: T.gust * strength(p) * (huge ? cup.mighty : 1), t: 0, n: 0, hit: 0, id: ++w.puffs }; w.gusts.push(g); w.events.push({ type: 'gust', i: p.i, x: g.x, y: g.y, aim: g.aim, power: p.power, huge, back }); };
   const gusts = (w, dt) => {
     const { x, y, z, vx, vy, vz, by, spin, mass, dens, slot, random } = w;
     for (let q = w.gusts.length - 1; q >= 0; q--) {
       const g = w.gusts[q], c = Math.cos(g.aim), s = Math.sin(g.aim), from = g.r, to = (g.r += 1300 * dt), sw = (50 + to * 0.45) * g.wide, bx = g.x + c * from, by0 = g.y + s * from, ex = g.x + c * to, ey = g.y + s * to; g.t += dt;
       near(w, Math.min(bx, ex) - sw * 1.6, Math.min(by0, ey) - sw * 1.6, Math.max(bx, ex) + sw * 1.6, Math.max(by0, ey) + sw * 1.6, (i) => {
         const dx = x[i] - g.x, dy = y[i] - g.y, along = dx * c + dy * s; if (along < from || along >= to) return; const lat = -dx * s + dy * c, a = Math.max(0, along), k = lat / ((38 + a * 0.36) * g.wide); if (k > 1.7 || k < -1.7 || z[i] > 190 || w.hit[i] === g.id) return; w.hit[i] = g.id;
-        const m = mass[i], v = g.G * Math.pow(1 - Math.min(0.96, a / g.R), g.huge ? 0.4 : 0.5) * Math.exp(-k * k * 0.8) / (1 + Math.max(0, dens[slot[i]] - 5) * 0.03) / Math.pow(m, 0.62) * (0.8 + random() * 0.32), t = g.aim + k * 0.13 * g.wide;
+        const m = mass[i], v = g.G * Math.pow(1 - Math.min(0.96, a / g.R), g.huge ? 0.4 : 0.5) * Math.exp(-k * k * 0.8) / (1 + Math.max(0, dens[slot[i]] - 5) * 0.03) / Math.pow(m, 0.62) * (0.8 + random() * 0.32), t = g.aim + k * 0.13 * g.wide + (g.back ? Math.PI : 0);
         vx[i] = vx[i] * 0.4 + Math.cos(t) * v; vy[i] = vy[i] * 0.4 + Math.sin(t) * v; vz[i] = Math.max(vz[i], (150 + random() * 190) * Math.min(1.6, v / T.gust) * 1.15); if (z[i] <= 0) z[i] = 0.5; spin[i] = (random() - 0.5) * 22; by[i] = g.i; wake(w, i); g.n++;
       });
+      if (w.extra) api.extras.struck(w, g, from, to, c, s);
       const e = g; w.people.forEach((p) => { if (p.i === e.i) return; const dx = p.x - e.x, dy = p.y - e.y, along = dx * c + dy * s; if (along < from || along >= to) return; const lat = Math.abs(-dx * s + dy * c); if (lat < (34 + along * 0.3) * g.wide) shove(w, p, e, 1 - along / e.R); });
       if (g.r > g.R) { const p = w.people[g.i]; p.stats.best = Math.max(p.stats.best, g.n); w.gusts.splice(q, 1); }
     }
   };
   /** Somebody stands in a gust. */
   const shove = (w, p, g, near1) => {
-    const by = w.people[g.i], mate = by.garden === p.garden, k = (mate ? 0.35 : 1) * (p.safe > 0 ? 0.4 : 1), f = 620 * near1 * strength(by) * k; p.ex += Math.cos(g.aim) * f; p.ey += Math.sin(g.aim) * f; p.wind = 1; p.windA = g.aim; g.hit++;
+    const by = w.people[g.i], mate = by.garden === p.garden, k = (mate ? 0.35 : 1) * (p.safe > 0 ? 0.4 : 1), f = 620 * near1 * strength(by) * k * (g.back ? -0.7 : 1); p.ex += Math.cos(g.aim) * f; p.ey += Math.sin(g.aim) * f; p.wind = 1; p.windA = g.aim; g.hit++;
     if (!mate && p.safe <= 0 && near1 > 0.42) { fall(w, p, g.aim, g.i); by.stats.knocked++; }
   };
   /** Head over heels: a second on the ground, and the hat is off for a moment. Then nobody can do it again for a while. */
@@ -180,21 +189,22 @@
 
   /* ---------- people ---------- */
   const people = (w, input, dt) => {
-    if ((w.brew += dt) >= T.brew) { w.brew = 0; if (w.left > 6) { for (const m of w.mugs) m.on = true; w.events.push({ type: 'brew' }); } }
+    if ((w.brew += dt) >= w.every) { w.brew = 0; if (w.left > 6 && w.mugs.length) { if (w.menu) api.extras.pour(w); for (const m of w.mugs) m.on = true; w.events.push({ type: 'brew' }); } }
     for (const p of w.people) {
-      if (!p.cocoa) for (const m of w.mugs) if (m.on && m.garden !== p.garden && p.tumble <= 0 && Math.hypot(p.x - m.x, p.y - m.y) < 40) { m.on = false; p.cocoa = true; p.stats.cocoa++; w.events.push({ type: 'cocoa', i: p.i, garden: m.garden, x: m.x, y: m.y }); break; }
+      if (w.menu) api.extras.thirst(w, p); else if (!p.cocoa) for (const m of w.mugs) if (m.on && m.garden !== p.garden && p.tumble <= 0 && Math.hypot(p.x - m.x, p.y - m.y) < 40) { m.on = false; p.cocoa = true; p.stats.cocoa++; w.events.push({ type: 'cocoa', i: p.i, garden: m.garden, x: m.x, y: m.y }); break; }
       const o = input[p.i] || { x: 0, y: 0, down: false }, mag = Math.min(1, Math.hypot(o.x, o.y)), way = mag > 0.12 ? Math.atan2(o.y, o.x) : null, busy = p.tumble > 0 || p.sheet > 0;
       p.tumble = Math.max(0, p.tumble - dt); p.safe = Math.max(0, p.safe - dt); p.hat = Math.max(0, p.hat - dt); p.sheet = Math.max(0, p.sheet - dt); p.hop = Math.max(0, p.hop - dt); p.ready = Math.min(1, p.ready + (dt / T.recharge) * p.power ** 0.6 * (p.on ? 0.75 : 1) * (w.net[p.garden] ? 2 : 1)); p.wind = Math.max(0, p.wind - dt * 5);
       if (!p.on && way !== null && !busy) p.face += clamp(turnTo(p.face, way), -16 * dt, 16 * dt);
+      if (w.mods.fan && api.extras.carry(w, p, o, way)) p.held = T.tap; // carrying a fan: the button puts it down
       // press: the air comes at once, straight ahead. A press that was short turns into a gust when you let go
       if (o.down && !p.down) { p.held = 0; if (way !== null && Math.abs(turnTo(p.face, way)) < 2.6) p.face = way; p.aim = p.face; }
-      if (!o.down && p.down && !busy && p.held < T.tap) { if (p.ready >= 1 || p.cocoa) gust(w, p); else w.events.push({ type: 'empty', i: p.i }); }
+      if (!o.down && p.down && !busy && p.held < T.tap && !p.lock) { if (p.ready >= 1 || p.cocoa) gust(w, p); else w.events.push({ type: 'empty', i: p.i }); }
       if (o.down) p.held += dt; if (busy && o.down) p.held = Math.max(p.held, T.tap); // a gust never goes off by itself after a fall
-      p.down = !!o.down; const was = p.on; p.on = p.down && !busy; if (p.on && !was) w.events.push({ type: 'on', i: p.i });
+      p.down = !!o.down; const was = p.on; p.on = p.down && !busy && !p.fan && !p.lock; if (p.on && !was) w.events.push({ type: 'on', i: p.i });
       if (p.on) { // the aim follows gently when you walk roughly that way, and stays when you walk sideways or back
         if (way !== null) { const d = turnTo(p.aim, way), k = clamp((1.4 - Math.abs(d)) / 0.35, 0, 1); p.aim += clamp(d * 5, -2, 2) * k * dt; } p.face = p.aim;
       } else p.aim = p.face;
-      const wade = water(w, p.x, p.y) ? T.wade : 1, speed = (p.on ? T.blowing : T.walk) * wade * (p.hop > 0 ? 0.8 : 1) * (p.sheet > 0 ? 0.6 : 1), tx = busy && p.tumble > 0 ? 0 : o.x * speed, ty = busy && p.tumble > 0 ? 0 : o.y * speed, ease = 1 - Math.exp(-dt * (p.tumble > 0 ? 5 : 13));
+      const wade = water(w, p.x, p.y) ? T.wade : 1, speed = (p.on ? T.blowing : T.walk) * wade * (p.hop > 0 ? 0.8 : 1) * (p.sheet > 0 ? 0.6 : 1) * (p.fast > 0 ? 1.55 : 1) * (p.fan ? 0.82 : 1), tx = busy && p.tumble > 0 ? 0 : o.x * speed, ty = busy && p.tumble > 0 ? 0 : o.y * speed, ease = 1 - Math.exp(-dt * (p.tumble > 0 ? 5 : 13));
       p.vx += (tx - p.vx) * ease; p.vy += (ty - p.vy) * ease; const calm = Math.exp(-dt * (p.tumble > 0 ? 3.2 : 5.5)); p.ex *= calm; p.ey *= calm;
       let nx = p.x + (p.vx + p.ex) * dt, ny = p.y + (p.vy + p.ey) * dt; for (const q of w.things) { const dx = nx - q.x, dy = ny - q.y, r = q.r + T.body; if (dx * dx + dy * dy < r * r) { const d = Math.hypot(dx, dy) || 1; nx = q.x + (dx / d) * r; ny = q.y + (dy / d) * r; const side = p.vx * -dy + p.vy * dx >= 0 ? 1 : -1; nx += (-dy / d) * side * mag * 1.6; ny += (dx / d) * side * mag * 1.6; } }
       const far = outside(nx, ny, WALK, out); if (far > 0) { nx -= out.x * far; ny -= out.y * far; }
@@ -208,11 +218,12 @@
   };
   /** Steady air pushes people back. Two who blow at each other hold each other up, until one gives in. */
   const pushing = (w, dt) => {
+    if (w.mods.backfire) for (const p of w.people) if (p.on) { const f = 640 * strength(p) * dt * (p.dizzy > 0 ? -1 : 1); p.ex -= Math.cos(p.aim) * f; p.ey -= Math.sin(p.aim) * f; }
     const list = w.people; for (const d of w.duels) d.seen = false;
     for (const p of list) if (p.on) for (const q of list) {
       if (p === q || q.tumble > 0) continue; const u = breeze(p, q.x, q.y); if (u < 60) continue; q.wind = Math.max(q.wind, Math.min(1, u / 380)); q.windA = p.aim; const mate = p.garden === q.garden;
-      const back = q.on ? breeze(q, p.x, p.y) : 0; if (back > 60 && !mate) { if (p.i < q.i) duel(w, p, q, dt); continue; }
-      const f = u * (mate ? 0.5 : 1) * (q.safe > 0 ? 0.6 : 1) * 2.7 * dt; q.ex += Math.cos(p.aim) * f; q.ey += Math.sin(p.aim) * f;
+      const back = q.on && !(p.dizzy > 0) && !(q.dizzy > 0) ? breeze(q, p.x, p.y) : 0; if (back > 60 && !mate) { if (p.i < q.i) duel(w, p, q, dt); continue; }
+      const f = u * (mate ? 0.5 : 1) * (q.safe > 0 ? 0.6 : 1) * 2.7 * dt * (p.dizzy > 0 ? -0.7 : 1); q.ex += Math.cos(p.aim) * f; q.ey += Math.sin(p.aim) * f;
     }
     for (let i = w.duels.length - 1; i >= 0; i--) if (!w.duels[i].seen && (w.duels[i].gone += dt) > 0.25) { list[w.duels[i].a].duel = list[w.duels[i].b].duel = -1; w.duels.splice(i, 1); }
   };
@@ -235,7 +246,7 @@
   const pile = (w) => { let best = 0, x = CX, y = CY + 200; for (let r = 2; r < GH - 2; r++) for (let c = 2; c < GW - 2; c++) { const k = r * GW + c, m = w.cell[k] + w.cell[k - 1] + w.cell[k + 1] + w.cell[k - GW] + w.cell[k + GW] + (w.cell[k - GW - 1] + w.cell[k - GW + 1] + w.cell[k + GW - 1] + w.cell[k + GW + 1]) * 0.7; if (m > best) { const px = (c + 0.5) * CELL, py = (r + 0.5) * CELL; if (Math.hypot(px - CX, py - CY) < 130 || w.things.some((q) => Math.hypot(px - q.x, py - q.y) < q.r + 40)) continue; best = m; x = px; y = py; } } return { x, y, n: best }; };
   const WARN = { wind: 3, dog: 2.8, washing: 2.8, hedgehog: 0 };
   const begin = (w, kind) => {
-    const g = { kind, phase: 'warn', t: 0, warn: WARN[kind] }, { random } = w;
+    const g = { kind, phase: 'warn', t: 0, warn: WARN[kind] ?? api.extras.WARN[kind] }, { random } = w; api.extras.begins[kind]?.(w, g);
     if (kind === 'wind') g.way = random() < 0.5 ? 1 : -1;
     if (kind === 'dog') { const p = pile(w), left = p.x < CX; Object.assign(g, { tx: p.x, ty: p.y, x: left ? -90 : W + 90, y: clamp(p.y + (random() - 0.5) * 160, 150, 830), face: 0, z: 0, jumped: false }); g.face = Math.atan2(p.y - g.y, p.x - g.x); }
     if (kind === 'washing') { const a = [0.42, -0.42, Math.PI - 0.42, Math.PI + 0.42][Math.floor(random() * 4)] + (random() - 0.5) * 0.2, c = Math.cos(a), s = Math.sin(a), l = 1010; Object.assign(g, { a, x0: CX - c * l, y0: CY - s * l, x1: CX + c * l, y1: CY + s * l, cloths: ['sheet', 'shirt', 'sock', 'sheet', 'pants'].map((what, i) => ({ what, at: -i * 150 - random() * 40, off: (random() - 0.5) * 90, x: -200, y: -200, wave: random() * 6, on: -1 })) }); }
@@ -245,6 +256,7 @@
   const guest = (w, dt) => {
     const g = w.guest; if (!g) return; g.t += dt; if (g.phase === 'warn') { if (g.t < g.warn) return; g.phase = 'on'; g.t = 0; w.events.push({ type: 'guest', kind: g.kind, g }); }
     const done = () => { w.guest = null; };
+    api.extras.guests[g.kind]?.(w, g, dt, done);
     if (g.kind === 'wind') { // round and round: what you lose to one neighbour, you get from the other
       const L = 4.6, k = Math.sin(Math.min(1, g.t / 0.9, (L - g.t) / 0.9) * Math.PI / 2); if (g.t > L) return done(); g.k = k;
       for (let i = 0; i < w.n; i++) { const a = (w.x[i] - CX) / HX, b = (w.y[i] - CY) / HY, l = Math.hypot(b * HX, a * HY) || 1, u = 168 * k; w.wx[i] += (-b * HX / l) * u * g.way; w.wy[i] += (a * HY / l) * u * g.way; if (!w.awake[i] && u > 60 * Math.sqrt(w.mass[i])) wake(w, i); }
@@ -288,8 +300,8 @@
     while (w.falls.length && w.falls[0].t <= w.t) { const f = w.falls.shift(), look = Math.floor(w.random() * 24); for (let g = 0; g < w.N; g++) { const s = edge((4 * (g + f.u)) / w.N, f.f), i = add(w, s.x, s.y, 250 + w.random() * 30, f.kind, look, w.random() * TAU); if (i >= 0) { w.vz[i] = -60; w.spin[i] = (w.random() - 0.5) * 6; } } }
     if (w.gold.length && w.gold[0] <= w.t) { w.gold.shift(); let g = 0; const from = Math.floor(w.random() * w.N); for (let k = 0; k < w.N; k++) { const c = (from + k) % w.N; if (k === 0 || w.count[c] < w.count[g]) g = c; } const s = edge((4 * (g + 0.5)) / w.N, 0.42), i = add(w, s.x, s.y, 280, GOLD, 0, 0); w.events.push({ type: 'gold', garden: g, x: s.x, y: s.y, i }); }
     if (w.agenda.length && w.agenda[0].t <= w.t && !w.guest) { const a = w.agenda.shift(); if (w.left > T.last - 4) begin(w, a.kind); }
-    people(w, input, dt); for (const p of w.people) if (p.on) blow(w, p, dt); pushing(w, dt); gusts(w, dt); guest(w, dt); if (w.place.thing === 'chimney') chimneys(w, dt);
-    leaves(w, dt); tally(w);
+    people(w, input, dt); for (const p of w.people) if (p.on) blow(w, p, dt); pushing(w, dt); gusts(w, dt); guest(w, dt); if (w.place.thing === 'chimney') chimneys(w, dt); if (w.extra) api.extras.step(w, dt);
+    leaves(w, dt); if (w.extra) api.extras.sweep(w); tally(w);
     if (w.netOn) for (let g = 0; g < w.N; g++) { const c = w.count[g]; if (!w.net[g] && c >= w.fair + Math.max(w.fair * T.full, T.spare)) { w.net[g] = 1; w.events.push({ type: 'net', garden: g }); } else if (w.net[g] && c <= w.fair * T.fine) { w.net[g] = 0; w.events.push({ type: 'open', garden: g }); } }
     if (w.left <= 0) { w.over = true; for (const p of w.people) p.on = false; w.events.push({ type: 'over' }); }
     return w.events;
@@ -307,18 +319,19 @@
   };
 
   /** Up to `many` prizes, each for somebody else. sums: stats of every person, counts: leaves of their garden. */
-  const awards = (list, counts, many = 3) => {
-    const n = (v, s, p) => `${v} ${v === 1 ? s : p || s + 's'}`, best = (f, min) => { let at = -1, v = min; list.forEach((s, i) => { const x = f(s, i); if (x > v) { v = x; at = i; } }); return at < 0 ? null : { i: at, v }; }, low = Math.min(...counts);
+  const awards = (list, counts, many = 3, reverse = false) => {
+    const n = (v, s, p) => `${v} ${v === 1 ? s : p || s + 's'}`, best = (f, min) => { let at = -1, v = min; list.forEach((s, i) => { const x = f(s, i); if (x > v) { v = x; at = i; } }); return at < 0 ? null : { i: at, v }; }, low = (reverse ? Math.max : Math.min)(...counts);
     const all = [
-      ['Worst neighbor', best((s) => s.sent, 20), (v) => `sent ${n(Math.round(v), 'leaf', 'leaves')} next door`], ['Cleanest path', best((s, i) => (counts[i] === low ? 1 : 0), 0), () => `only ${n(low, 'leaf', 'leaves')} left`], ['Big puff', best((s) => s.best, 14), (v) => `${v} leaves in one gust`], ['Hat hunter', best((s) => s.knocked, 1), (v) => `blew off ${n(v, 'hat')}`], ['Where is my hat?', best((s) => s.hats, 2), (v) => `lost it ${v} times`],
-      ['Hot potato', best((s) => s.gold, 0), () => 'passed on the golden leaf'], ['Hedgehog’s enemy', best((s) => s.pricked, 0), () => 'could not let it sleep'], ['Always visiting', best((s) => s.away, 40), (v) => `${Math.round(v)} seconds in other gardens`], ['Cocoa lover', best((s) => s.cocoa, 2), (v) => `drank ${v} cups at the neighbors’`], ['Hot air', best((s) => s.duels, 1), (v) => `won ${v} blowing duels`], ['Wet socks', best((s) => s.wet, 7), (v) => `moved ${v} wet leaves`], ['Long walk', best((s) => s.walked, 9000), (v) => `walked ${Math.round(v / 40)} meters`],
+      ...(reverse ? [['Leaf thief', best((s) => s.home || 0, 20), (v) => `brought ${n(Math.round(v), 'leaf', 'leaves')} home`], ['Biggest heap', best((s, i) => (counts[i] === low ? 1 : 0), 0), () => `${n(low, 'leaf', 'leaves')} of their own`]] : []),
+      ['Worst neighbor', best((s) => (reverse ? 0 : s.sent), 20), (v) => `sent ${n(Math.round(v), 'leaf', 'leaves')} next door`], ['Garbage expert', best((s) => s.binned || 0, 9), (v) => `blew ${v} leaves into the truck`], ['Bless you!', best((s) => s.sneezes || 0, 0), (v) => `sneezed ${n(v, 'time')}`], ['Cleanest path', best((s, i) => (!reverse && counts[i] === low ? 1 : 0), 0), () => `only ${n(low, 'leaf', 'leaves')} left`], ['Big puff', best((s) => s.best, 14), (v) => `${v} leaves in one gust`], ['Hat hunter', best((s) => s.knocked, 1), (v) => `blew off ${n(v, 'hat')}`], ['Where is my hat?', best((s) => s.hats, 2), (v) => `lost it ${v} times`],
+      ['Hot potato', best((s) => s.gold, 0), () => 'passed on the golden leaf'], ['Hedgehog’s enemy', best((s) => s.pricked, 0), () => 'could not let it sleep'], ['Always visiting', best((s) => s.away, 40), (v) => `${Math.round(v)} seconds in other gardens`], ['Cocoa lover', best((s) => s.cocoa, 2), (v) => `drank ${v} cups at the neighbors’`], ['Always thirsty', best((s) => s.drinks || 0, 2), (v) => `emptied ${v} strange cups`], ['Hot air', best((s) => s.duels, 1), (v) => `won ${v} blowing duels`], ['Wet socks', best((s) => s.wet, 7), (v) => `moved ${v} wet leaves`], ['Long walk', best((s) => s.walked, 9000), (v) => `walked ${Math.round(v / 40)} meters`],
     ].filter((a) => a[1]), given = new Set(), got = [];
     for (const [name, b, text] of all) { if (got.length >= many) break; if (given.has(b.i)) continue; given.add(b.i); got.push({ name, i: b.i, text: text(b.v) }); } return got;
   };
   /** How much stronger the blowers of the smaller team are. */
   const even = (mine, theirs) => (mine >= theirs ? 1 : (theirs / mine) ** 1.5);
 
-  const api = { W, H, CX, CY, HX, HY, WALK, ROUND, CELL, GW, GH, MAX, T, PLACES, IDS, WORTH, NORMAL, WET, GOLD, START, FALL, round, edge, outside, water, ownerAt, clamp, turnTo };
-  Object.assign(api, { breezeOf: strength, create, grid, leaves, tally, near, wake, add, crossed, breeze, blow, gust, gusts, fall, reachOf, step, settle, awards, even, begin, pile });
-  if (typeof module !== 'undefined') module.exports = api; else (root.Blow = root.Blow || {}).rules = api;
+  Object.assign(api, { W, H, CX, CY, HX, HY, WALK, ROUND, CELL, GW, GH, MAX, T, PLACES, IDS, WORTH, NORMAL, WET, GOLD, START, FALL, round, edge, outside, water, ownerAt, clamp, turnTo });
+  Object.assign(api, { breezeOf: strength, create, grid, leaves, tally, near, wake, add, crossed, breeze, blow, gust, gusts, fall, reachOf, step, settle, awards, even, begin, pile, burst, fall, strength, NORMALLY, CUP });
+  if (typeof module !== 'undefined') { module.exports = api; require('./extras.js'); } else (root.Blow = root.Blow || {}).rules = api;
 })(typeof window === 'undefined' ? globalThis : window);

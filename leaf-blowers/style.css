@@ -16,6 +16,7 @@
 
 .title-card{position:absolute;left:50%;top:50%;translate:-50% -50%;text-align:center;padding:.5em 2em .7em;border-radius:1.3em;background:var(--paper);box-shadow:0 .25em 0 rgb(40 21 13/.4),0 1em 2.4em rgb(20 20 20/.35);white-space:nowrap;animation:grow .5s var(--bounce)}
 .title-card small{display:block;font-size:1.05em;color:var(--ink-soft)}.title-card h2{font:400 2.7em/1.1 var(--display)}.title-card p{margin:.15em 0 0;font-size:1.25em}
+.title-card .twist{font:400 1.7em/1.2 var(--display);color:#a8281a}.title-card .mods{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:.35em;max-width:34em;margin:.6em auto .2em;padding:0}.title-card .mods li{padding:.15em .8em .2em;border-radius:99px;background:var(--honey)}
 @keyframes grow{from{transform:scale(.6);opacity:0}}
 
 .awards{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:.55em;padding:calc(var(--oy,0px) + .5em) 1em calc(var(--oy,0px) + .5em)}

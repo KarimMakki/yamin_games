@@ -68,6 +68,11 @@ Everybody holds a phone as controller; the game itself is only on the big screen
 - `id`, `title`, `tagline` (one line in the lobby), `hint` (one line on phones), `howTo`, `min`, `max` (up to 8), `options` as in `match.js`.
 - `mode`: `'live'` counts down and pauses when a phone is lost. `'turns'` pauses only when it is waiting for that phone.
 - `computers: true` when computers can fill seats. `custom: true` when the folder has its own `phone.js`.
+- `mods` and `mixes`: the Modifications page, for changes to the rules that are not in the normal game. It appears in the lobby and on the leader's phone by itself, is remembered, and has "Reset to default" and "Surprise me". See Leaf Blowers.
+  - `mods: [{ id, label, note, value, choices: [{ value, label }], extra, when }]`. Without `choices` it is an on/off switch, off by default. `extra: true` puts it under Extras instead of Settings. `when: (mods) => bool` marks it as having no effect at the moment. Keep `note` under about 40 letters; up to 6 settings and 12 extras fit without scrolling.
+  - `mixes: [{ id, label, note, set: { modId: value } }]`. Normal is always there.
+  - `play` gets every value in `options.mods`; `party.changes` is `[{ id, label, text }]` of what differs. Show those texts in the first title card of a round.
+  - **Normal must stay exactly the game it was:** new things in their own file, no extra random numbers when they are off, and a test that compares a normal round with and without `mods`. Whatever is switched on has to appear in every round. Computer players must understand it, and skill must still win.
 - `play({ players, options, round, party, stage, signal })` runs one game and returns the result: `{ scores: [one per player], text: (score) => '12 lights', low: true for lowest wins }`, or `{ order: [[first], [second, tied]] }`, or for playing together `{ title, body, cheer }`.
 
 A player is `{ id, seat, name, color, hex, pad, auto, computer }`. **`player.auto` can change at any moment**: it is true for computers and for people whose phone is gone, and false again when they return. Check it every step or question.
@@ -92,7 +97,7 @@ When somebody ends the game, these calls reject. Don't catch that, and clean up 
 
 Design for a room: big shapes, few words, readable from the sofa. Each player is recognized by color **and** symbol **and** name. Phones are used without looking down, so live games need one stick and one or two buttons. Secrets go only on phones, never on the TV. Everybody has something to do or to watch at all times.
 
-**Checking:** `node tools/check-phones.js <game> [seconds] [option=value]` for pictures of TV and phones, then real play with `openPhones('<game>', 3)` from `tools/browser.js`; `shared/example-phones/test.js` shows how to tap, hold and drag. Cover: a whole game to the results and a rematch, a phone that locks in the middle, a phone that reloads, a pause, a player who leaves, 2 players and 8. For live games also check that `step` and `draw` stay under 8 ms with 8 players.
+**Checking:** `node tools/check-phones.js <game> [seconds] [option=value] [modification=value] [mix=name]` for pictures of TV and phones, then real play with `openPhones('<game>', 3)` from `tools/browser.js`; `shared/example-phones/test.js` shows how to tap, hold and drag. Cover: a whole game to the results and a rematch, a phone that locks in the middle, a phone that reloads, a pause, a player who leaves, 2 players and 8. For live games also check that `step` and `draw` stay under 8 ms with 8 players.
 
 If you change `shared/link.js`, `phones.js`, `party.js`, `phone/` or `tools/phones.js`, run `node tools/phones-test.js` and `node shared/example-phones/test.js`.
 
